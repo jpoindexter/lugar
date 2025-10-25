@@ -1,0 +1,95 @@
+# OS junk
+.DS_Store
+.AppleDouble
+.LSOverride
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# Editor folders
+.vscode/
+.idea/
+.fleet/
+*.swp
+*.swo
+
+# Dependencies
+node_modules/
+bower_components/
+jspm_packages/
+.pnp/
+.pnp.*
+
+# Build output
+dist/
+build/
+.next/
+.nuxt/
+out/
+tmp/
+temp/
+.parcel-cache/
+coverage/
+reports/
+*.log
+
+# Environment / secrets
+.env
+.env.*
+!.env.example
+!.env.sample
+!.env.local.example
+
+# Python artifacts
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+.pytest_cache/
+.ruff_cache/
+pip-wheel-metadata/
+*.egg-info/
+.eggs/
+dist-info/
+.mypy_cache/
+.nox/
+.tox/
+htmlcov/
+.coverage
+.coverage.*
+*.cover
+
+# Virtual environments
+env/
+venv/
+.venv/
+ENV/
+.envrc
+
+# Django / Flask
+*.sqlite3
+instance/
+.webassets-cache
+
+# Compiled binaries
+*.o
+*.obj
+*.exe
+*.dll
+*.so
+
+# Docker
+*.pid
+tmp/docker/
+.docker/
+
+# Misc caches
+.sass-cache/
+.cache/
+.grunt/
+.serverless/
+.terraform/
+.docusaurus/
+.turbo/
+.vercel/
