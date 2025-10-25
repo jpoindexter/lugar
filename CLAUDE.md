@@ -89,81 +89,165 @@ lugar/
 └── .env.example          # Environment variables template
 ```
 
-## Development Workflow
+## Development Commands
 
-### Local Development
+### Docker Development (Recommended)
 
 ```bash
-# Setup
+# Start all core services (postgres, telegram-bot, scraper)
+docker-compose up -d
+
+# Start with API server
+docker-compose --profile api up -d
+
+# Run database migrations
+docker-compose --profile migrate up
+
+# Start with dev tools (PgAdmin on :5050)
+docker-compose --profile dev-tools up -d
+
+# View logs
+docker-compose logs -f                    # All services
+docker-compose logs -f telegram-bot       # Telegram bot only
+docker-compose logs -f scraper-worker     # Scraper only
+
+# Rebuild after code changes
+docker-compose up -d --build
+
+# Stop services
+docker-compose down                       # Stop, keep data
+docker-compose down -v                    # Stop, remove all data
+
+# Execute commands in running container
+docker-compose exec api python -m pytest
+docker-compose exec telegram-bot python -m src.telegram.bot
+```
+
+### Manual Development
+
+```bash
+# One-time setup
+python3.11 -m venv venv
+source venv/bin/activate
+pip install -r requirements.txt
 cp .env.example .env
 # Edit .env with your credentials
 
-# Start with Docker
-docker-compose up -d
+# Database setup
+createdb lugar
+alembic upgrade head
 
-# Or run directly
-pip install -r requirements.txt
-python -m src.main
+# Run services manually (3 separate terminals)
+python -m src.telegram.bot      # Terminal 1: Telegram bot
+python -m src.scheduler         # Terminal 2: Scraper worker
+uvicorn src.main:app --reload   # Terminal 3: API (optional)
 
-# Run tests
-pytest
+# Testing
+pytest                                    # All tests
+pytest tests/test_scrapers.py            # Specific file
+pytest -k test_price_parsing             # Specific test
+pytest --cov=src --cov-report=html       # With coverage
+pytest -v -s                             # Verbose with print output
 ```
 
-### Key Commands
+### Database Migrations
 
 ```bash
-# Database migrations
+# Apply all pending migrations
 alembic upgrade head
-alembic revision --autogenerate -m "description"
 
-# Manual scrape (testing)
-python -c "from src.scrapers.idealista import IdealistaScraper; import asyncio; asyncio.run(IdealistaScraper().scrape())"
+# Create new migration after model changes
+alembic revision --autogenerate -m "add listing photos field"
 
-# Check logs
-tail -f logs/lugar.log
-tail -f logs/scrapers.log
+# Rollback last migration
+alembic downgrade -1
+
+# Show current migration version
+alembic current
+
+# Show migration history
+alembic history
 ```
 
-### Testing
+### Manual Scraping (Testing)
 
-- Unit tests: `pytest tests/test_*.py`
-- Integration tests: `pytest tests/integration/`
-- Coverage: `pytest --cov=src tests/`
+```bash
+# Scrape Idealista manually
+docker-compose exec scraper-worker python -c "
+from src.scrapers.idealista import IdealistaScraper
+import asyncio
+asyncio.run(IdealistaScraper().scrape())
+"
 
-## Architecture
+# Test AI filtering
+docker-compose exec scraper-worker python -c "
+from src.ai.filter import FilterAgent
+agent = FilterAgent()
+# ... test agent
+"
+
+# Check database contents
+docker-compose exec postgres psql -U postgres lugar -c "SELECT COUNT(*) FROM listings;"
+```
+
+## Architecture Overview
+
+### Multi-Service Design
+
+Lugar runs as **3 independent services** that communicate via PostgreSQL:
+
+1. **scraper-worker** (`src/scheduler.py`)
+   - APScheduler runs scraping jobs every 15 minutes
+   - Fetches new listings from Idealista/Fotocasa
+   - Deduplicates and stores in database
+   - Triggers AI filtering for new listings
+
+2. **telegram-bot** (`src/telegram/bot.py`)
+   - python-telegram-bot long-polling
+   - Listens for commands (`/status`, `/pause`, etc.)
+   - Sends notifications when new high-scoring listings found
+   - Reads from database to show listing history
+
+3. **api** (`src/main.py`) - Future/Optional
+   - FastAPI REST API for web dashboard
+   - Not required for MVP (Telegram-only)
 
 ### Data Flow
 
 ```
-1. Scheduler triggers scrape (every 30 min)
-2. Scrapers fetch listings from sources
-3. Save to PostgreSQL (deduplicating)
-4. AI Filter agent scores each listing (0-100)
-5. Listings scoring ≥70 trigger Telegram notification
-6. Users can interact via Telegram commands
+Every 15 minutes:
+1. APScheduler → ScraperManager.run_all()
+2. For each enabled scraper (Idealista, Fotocasa):
+   - Fetch search results HTML
+   - Parse listing cards → extract data
+   - Check if listing.external_id exists in DB
+   - If new → save to DB, mark for AI filtering
+3. For each new listing:
+   - FilterAgent.score(listing, criteria) → 0-100
+   - If score ≥ 70 → TelegramNotifier.send(listing, score)
+4. Telegram bot sends rich message to group chat
 ```
 
-### Components
+### Key Abstractions
 
-**Scrapers:**
-- `BaseScraper` abstract class
-- Concrete implementations: `IdealistaScraper`, `FotocasaScraper`
-- `ScraperManager` orchestrates all scrapers
+**BaseScraper Pattern:**
+```python
+# All scrapers inherit from BaseScraper
+class IdealistaScraper(BaseScraper):
+    async def scrape(self) -> List[Listing]:
+        # Implementation uses httpx + BeautifulSoup
+        pass
+```
 
-**AI Agents:**
-- `FilterAgent` - Scores listings against criteria
-- `AnalyzerAgent` - Deep analysis (red flags, price assessment)
-- `ChatAgent` - Conversational interface (future)
+**Database Models (SQLAlchemy):**
+- `Listing` - Apartment data (price, size, location, features, ai_score)
+- `ScrapingRun` - Job history (source, start_time, listings_found, errors)
+- Future: `UserPreference` for multi-user support
 
-**Telegram Bot:**
-- Command handlers (`/start`, `/status`, `/pause`, etc.)
-- Notification formatter (rich message formatting)
-- Interactive buttons (favorite, hide, etc.)
-
-**Database:**
-- `Listing` model (apartments)
-- `ScrapingRun` model (job history)
-- `UserPreference` model (search criteria, future multi-user)
+**AI Integration:**
+- Direct Anthropic API calls (no MCP in MVP)
+- Claude Haiku for cost efficiency (~$0.0005 per listing)
+- Prompt template: listing data + user criteria → score + reasoning
 
 ## Configuration
 
@@ -275,35 +359,84 @@ test(scrapers): add integration tests
 2. `docs/04-development/04-testing.md` - Testing guide
 3. `docs/04-development/05-code-standards.md` - Code style
 
-## Common Tasks
+## Implementation Patterns
 
-### Add a New Scraper
+### Adding a New Scraper
 
-1. Create `src/scrapers/newsource.py` extending `BaseScraper`
-2. Implement `scrape()` and `_parse_listing_card()` methods
-3. Add configuration to `config/scrapers.json`
-4. Register in `src/scrapers/manager.py`
-5. Write tests in `tests/test_scrapers.py`
+1. **Create scraper class** in `src/scrapers/newsource.py`:
+```python
+from src.scrapers.base import BaseScraper
 
-See: `docs/04-development/03-adding-scrapers.md`
+class NewSourceScraper(BaseScraper):
+    SOURCE_NAME = "newsource"
 
-### Modify Search Criteria
+    async def scrape(self) -> List[Listing]:
+        # 1. Build search URL from preferences
+        # 2. Fetch HTML with httpx
+        # 3. Parse with BeautifulSoup
+        # 4. Return List[Listing] objects
+        pass
+```
 
-Edit `config/preferences.json` and restart application.
+2. **Add to config** in `config/scrapers.json`:
+```json
+{
+  "sources": [
+    {"name": "newsource", "enabled": true, "priority": 3}
+  ]
+}
+```
 
-### Add a New Telegram Command
+3. **Register** in `src/scrapers/manager.py`:
+```python
+SCRAPERS = {
+    'idealista': IdealistaScraper,
+    'newsource': NewSourceScraper,  # Add here
+}
+```
 
-1. Create handler in `src/telegram/commands.py`
-2. Register in `src/telegram/bot.py`
-3. Add to command list in `/help` handler
-4. Document in `docs/03-features/03-telegram-bot.md`
+4. **Write tests** in `tests/test_scrapers.py`:
+```python
+@pytest.mark.asyncio
+async def test_newsource_price_parsing():
+    scraper = NewSourceScraper()
+    assert scraper._parse_price("1.200€") == 1200
+```
 
-### Deploy Updates
+See: `docs/04-development/03-adding-scrapers.md` for full guide
 
+### Adding a Telegram Command
+
+1. **Define handler** in `src/telegram/commands.py`:
+```python
+async def handle_favorites(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    """Handle /favorites command"""
+    # Query database for favorited listings
+    # Format and send message
+    pass
+```
+
+2. **Register** in `src/telegram/bot.py`:
+```python
+application.add_handler(CommandHandler("favorites", handle_favorites))
+```
+
+3. **Restart bot**:
 ```bash
-git pull origin main
-docker-compose up -d --build
-docker-compose exec app alembic upgrade head
+docker-compose restart telegram-bot
+```
+
+### Modifying Search Criteria
+
+**Option 1: Edit config file** (requires restart):
+```bash
+nano config/preferences.json
+docker-compose restart scraper-worker
+```
+
+**Option 2: Via Telegram** (future feature):
+```
+/criteria price min 900 max 1500
 ```
 
 ## Deployment
