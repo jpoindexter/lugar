@@ -1,0 +1,97 @@
+{
+  "criteria": {
+    "price": {
+      "min": 800,
+      "max": 1400,
+      "currency": "EUR",
+      "note": "Monthly rent in euros"
+    },
+    "size": {
+      "min": 50,
+      "max": 80,
+      "unit": "m²",
+      "note": "Square meters"
+    },
+    "bedrooms": {
+      "min": 1,
+      "max": 2,
+      "note": "Number of bedrooms"
+    },
+    "bathrooms": {
+      "min": 1,
+      "note": "Minimum number of bathrooms"
+    },
+    "neighborhoods": [
+      "Eixample",
+      "Gràcia",
+      "Sant Antoni",
+      "Poble Sec",
+      "Born",
+      "Sants",
+      "Hostafrancs"
+    ],
+    "exclude_neighborhoods": [
+      "Raval",
+      "Barceloneta"
+    ],
+    "floor": {
+      "min": 1,
+      "max": 6,
+      "preference": "higher_is_better",
+      "note": "Avoid ground floor, prefer higher floors for less noise"
+    },
+    "must_have": [
+      "elevator"
+    ],
+    "nice_to_have": [
+      "balcony",
+      "air_conditioning",
+      "furnished",
+      "washing_machine"
+    ],
+    "deal_breakers": [
+      "ground_floor",
+      "studio",
+      "shared_apartment",
+      "no_elevator"
+    ]
+  },
+  "ai_preferences": {
+    "location": "Quiet street away from nightlife and heavy traffic, close to metro station (within 5-10 min walk), walkable to city center or good transit connections, not in overly touristy area",
+    "building": "Well-maintained building with good structural condition, modern or recently renovated, lots of natural light, good ventilation, clean common areas",
+    "neighborhood": "Safe residential area with local character (not too touristy), nearby amenities like supermarkets, cafes, and parks, good mix of locals and families, accessible but peaceful",
+    "apartment_condition": "Move-in ready, clean and well-maintained, functional kitchen and bathroom, no obvious signs of damp or structural issues, recent updates preferred",
+    "deal_breakers": "No apartments on very noisy main roads or near nightclubs, avoid ground floor facing busy streets, no apartments with poor natural light or ventilation, no apartments in poorly maintained buildings"
+  },
+  "scoring_weights": {
+    "note": "How much each factor matters in AI scoring (0-1)",
+    "location": 0.30,
+    "price_value": 0.25,
+    "condition": 0.20,
+    "features": 0.15,
+    "neighborhood": 0.10
+  },
+  "notification_preferences": {
+    "min_score_to_notify": 70,
+    "max_notifications_per_day": 20,
+    "group_similar_listings": false,
+    "notify_immediately": true,
+    "daily_summary": {
+      "enabled": true,
+      "time": "18:00",
+      "timezone": "Europe/Madrid"
+    }
+  },
+  "search_settings": {
+    "auto_mark_seen_after_days": 7,
+    "archive_listings_after_days": 30,
+    "recheck_existing_listings": false,
+    "prioritize_recent": true
+  },
+  "notes": [
+    "This is the default configuration for Barcelona apartment search",
+    "Customize values based on your specific needs and budget",
+    "AI preferences use natural language - be specific about what matters to you",
+    "Adjust min_score_to_notify if you're getting too many/few notifications"
+  ]
+}

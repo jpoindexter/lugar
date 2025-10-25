@@ -1,0 +1,196 @@
+version: '3.8'
+
+services:
+  # PostgreSQL Database
+  postgres:
+    image: postgres:14-alpine
+    container_name: lugar-postgres
+    environment:
+      POSTGRES_DB: lugar
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password
+      POSTGRES_HOST_AUTH_METHOD: trust
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - lugar-network
+
+  # Redis (Optional - for production job queue)
+  redis:
+    image: redis:7-alpine
+    container_name: lugar-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    networks:
+      - lugar-network
+    profiles:
+      - production
+
+  # API Backend (FastAPI)
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: lugar-api
+    environment:
+      - DATABASE_URL=postgresql://postgres:password@postgres:5432/lugar
+      - REDIS_URL=redis://redis:6379
+      - ENVIRONMENT=development
+    env_file:
+      - .env
+    ports:
+      - "8000:8000"
+    volumes:
+      - .:/app
+      - /app/venv
+    depends_on:
+      postgres:
+        condition: service_healthy
+    command: uvicorn src.main:app --host 0.0.0.0 --port 8000 --reload
+    networks:
+      - lugar-network
+    profiles:
+      - api
+
+  # Telegram Bot
+  telegram-bot:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: lugar-telegram-bot
+    environment:
+      - DATABASE_URL=postgresql://postgres:password@postgres:5432/lugar
+      - REDIS_URL=redis://redis:6379
+      - ENVIRONMENT=development
+    env_file:
+      - .env
+    volumes:
+      - .:/app
+      - /app/venv
+    depends_on:
+      postgres:
+        condition: service_healthy
+    command: python -m src.telegram.bot
+    restart: unless-stopped
+    networks:
+      - lugar-network
+
+  # Scraper Worker
+  scraper-worker:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: lugar-scraper
+    environment:
+      - DATABASE_URL=postgresql://postgres:password@postgres:5432/lugar
+      - REDIS_URL=redis://redis:6379
+      - ENVIRONMENT=development
+    env_file:
+      - .env
+    volumes:
+      - .:/app
+      - /app/venv
+    depends_on:
+      postgres:
+        condition: service_healthy
+    command: python -m src.scheduler
+    restart: unless-stopped
+    networks:
+      - lugar-network
+
+  # Database Migration Tool (run once)
+  migrate:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: lugar-migrate
+    environment:
+      - DATABASE_URL=postgresql://postgres:password@postgres:5432/lugar
+    env_file:
+      - .env
+    volumes:
+      - .:/app
+    depends_on:
+      postgres:
+        condition: service_healthy
+    command: alembic upgrade head
+    networks:
+      - lugar-network
+    profiles:
+      - migrate
+
+  # PgAdmin (Optional - for database management)
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: lugar-pgadmin
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@lugar.local
+      PGADMIN_DEFAULT_PASSWORD: admin
+      PGADMIN_LISTEN_PORT: 80
+    ports:
+      - "5050:80"
+    volumes:
+      - pgadmin_data:/var/lib/pgadmin
+    depends_on:
+      - postgres
+    networks:
+      - lugar-network
+    profiles:
+      - dev-tools
+
+volumes:
+  postgres_data:
+    driver: local
+  redis_data:
+    driver: local
+  pgadmin_data:
+    driver: local
+
+networks:
+  lugar-network:
+    driver: bridge
+
+# Usage:
+#
+# Start all core services (postgres, telegram-bot, scraper):
+#   docker-compose up -d
+#
+# Start with API:
+#   docker-compose --profile api up -d
+#
+# Start with production features (Redis):
+#   docker-compose --profile production up -d
+#
+# Run database migrations:
+#   docker-compose --profile migrate up
+#
+# Start with dev tools (PgAdmin):
+#   docker-compose --profile dev-tools up -d
+#
+# View logs:
+#   docker-compose logs -f
+#   docker-compose logs -f telegram-bot
+#   docker-compose logs -f scraper-worker
+#
+# Stop all services:
+#   docker-compose down
+#
+# Stop and remove data:
+#   docker-compose down -v
+#
+# Rebuild after code changes:
+#   docker-compose up -d --build

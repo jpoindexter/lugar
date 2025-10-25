@@ -93,3 +93,16 @@ tmp/docker/
 .docusaurus/
 .turbo/
 .vercel/
+
+# Lugar-specific
+logs/
+*.db
+*.duckdb
+scraped_data/
+error_html/
+downloads/
+photos/
+
+# Alembic (database migrations)
+# Keep migrations/ folder but ignore local test versions
+migrations/versions/*.pyc

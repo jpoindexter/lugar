@@ -1,0 +1,178 @@
+{
+  "sources": [
+    {
+      "name": "idealista",
+      "enabled": true,
+      "priority": 1,
+      "description": "Major Spanish property portal, most listings",
+      "config": {
+        "base_url": "https://www.idealista.com",
+        "search_path": "/alquiler-viviendas/barcelona-barcelona/",
+        "property_type": "homes",
+        "operation": "rent",
+        "filters": {
+          "propertyType": "homes",
+          "operation": "rent",
+          "sort": "publicationDate",
+          "order": "desc"
+        },
+        "selectors": {
+          "listing_container": "article.item",
+          "title": ".item-link",
+          "price": ".item-price",
+          "details": ".item-detail",
+          "description": ".item-description",
+          "url": ".item-link[href]",
+          "photo": ".item-multimedia img[src]",
+          "features": ".item-detail-char span"
+        },
+        "pagination": {
+          "enabled": true,
+          "max_pages": 3,
+          "param": "pagina",
+          "selector": ".pagination .next"
+        }
+      },
+      "rate_limiting": {
+        "requests_per_minute": 20,
+        "delay_between_requests": 3,
+        "retry_attempts": 3,
+        "retry_delay": 5
+      }
+    },
+    {
+      "name": "fotocasa",
+      "enabled": true,
+      "priority": 2,
+      "description": "Second major Spanish listing site",
+      "config": {
+        "base_url": "https://www.fotocasa.es",
+        "search_path": "/es/alquiler/viviendas/barcelona-capital/todas-las-zonas/",
+        "property_type": "viviendas",
+        "operation": "alquiler",
+        "filters": {
+          "sortType": "publicationDate"
+        },
+        "selectors": {
+          "listing_container": "article.re-CardPackMinimal",
+          "title": ".re-CardTitle",
+          "price": ".re-CardPrice",
+          "details": ".re-CardFeatures",
+          "description": ".re-CardDescription",
+          "url": "a.re-Card-link[href]",
+          "photo": ".re-CardMedia img[src]",
+          "features": ".re-CardFeaturesWithIcons span"
+        },
+        "pagination": {
+          "enabled": true,
+          "max_pages": 3,
+          "param": "pagina",
+          "selector": "a[rel='next']"
+        }
+      },
+      "rate_limiting": {
+        "requests_per_minute": 15,
+        "delay_between_requests": 4,
+        "retry_attempts": 3,
+        "retry_delay": 5
+      }
+    },
+    {
+      "name": "habitaclia",
+      "enabled": false,
+      "priority": 3,
+      "description": "Third option, enable if needed",
+      "config": {
+        "base_url": "https://www.habitaclia.com",
+        "search_path": "/alquiler-barcelona.htm",
+        "property_type": "pisos",
+        "operation": "alquiler",
+        "filters": {},
+        "selectors": {
+          "listing_container": ".list-item-property",
+          "title": ".property-title",
+          "price": ".property-price",
+          "details": ".property-details",
+          "url": "a.property-link[href]",
+          "photo": ".property-image img[src]"
+        },
+        "pagination": {
+          "enabled": true,
+          "max_pages": 3,
+          "param": "pag"
+        }
+      },
+      "rate_limiting": {
+        "requests_per_minute": 15,
+        "delay_between_requests": 4,
+        "retry_attempts": 3,
+        "retry_delay": 5
+      }
+    },
+    {
+      "name": "custom",
+      "enabled": false,
+      "priority": 99,
+      "description": "Template for adding custom listing sources",
+      "config": {
+        "base_url": "https://example.com",
+        "search_path": "/apartments/barcelona",
+        "selectors": {
+          "listing_container": ".listing",
+          "title": ".title",
+          "price": ".price",
+          "url": "a.link[href]",
+          "photo": "img.photo[src]"
+        },
+        "pagination": {
+          "enabled": false
+        }
+      },
+      "rate_limiting": {
+        "requests_per_minute": 10,
+        "delay_between_requests": 6
+      }
+    }
+  ],
+  "global_settings": {
+    "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
+    "timeout": 30,
+    "verify_ssl": true,
+    "follow_redirects": true,
+    "max_concurrent_scrapers": 2,
+    "cache_results_hours": 24,
+    "respect_robots_txt": true,
+    "headers": {
+      "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8",
+      "Accept-Language": "en-US,en;q=0.9,es;q=0.8",
+      "Accept-Encoding": "gzip, deflate, br",
+      "DNT": "1",
+      "Connection": "keep-alive",
+      "Upgrade-Insecure-Requests": "1"
+    }
+  },
+  "error_handling": {
+    "continue_on_error": true,
+    "log_failed_requests": true,
+    "save_error_html": true,
+    "error_html_dir": "logs/scraper_errors",
+    "alert_on_consecutive_failures": 3
+  },
+  "data_processing": {
+    "remove_duplicates": true,
+    "normalize_prices": true,
+    "extract_features": true,
+    "geocode_addresses": false,
+    "download_photos": false,
+    "validate_listings": true
+  },
+  "notes": [
+    "Enable/disable sources by setting 'enabled': true/false",
+    "Priority determines scraping order (lower number = higher priority)",
+    "Selectors use CSS selector syntax",
+    "Adjust rate_limiting to avoid being blocked",
+    "Test new scrapers individually before enabling in production",
+    "HTML structure changes - scrapers may need updates",
+    "Check robots.txt before scraping new sites"
+  ]
+}
