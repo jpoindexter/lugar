@@ -1,0 +1,111 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Run All Services (Docker)",
+      "type": "shell",
+      "command": "docker-compose up -d",
+      "problemMatcher": [],
+      "group": "build"
+    },
+    {
+      "label": "Stop All Services",
+      "type": "shell",
+      "command": "docker-compose down",
+      "problemMatcher": []
+    },
+    {
+      "label": "Rebuild Services",
+      "type": "shell",
+      "command": "docker-compose up -d --build",
+      "problemMatcher": [],
+      "group": "build"
+    },
+    {
+      "label": "Run Tests",
+      "type": "shell",
+      "command": "pytest tests/ -v",
+      "problemMatcher": [],
+      "group": {
+        "kind": "test",
+        "isDefault": true
+      }
+    },
+    {
+      "label": "Run Tests with Coverage",
+      "type": "shell",
+      "command": "pytest tests/ -v --cov=src --cov-report=html",
+      "problemMatcher": [],
+      "group": "test"
+    },
+    {
+      "label": "Format Code (Black)",
+      "type": "shell",
+      "command": "black src/ tests/ --line-length=100",
+      "problemMatcher": []
+    },
+    {
+      "label": "Lint (Flake8)",
+      "type": "shell",
+      "command": "flake8 src/ tests/",
+      "problemMatcher": []
+    },
+    {
+      "label": "Type Check (MyPy)",
+      "type": "shell",
+      "command": "mypy src/",
+      "problemMatcher": []
+    },
+    {
+      "label": "Run Pre-commit Hooks",
+      "type": "shell",
+      "command": "pre-commit run --all-files",
+      "problemMatcher": []
+    },
+    {
+      "label": "Database Migration (Upgrade)",
+      "type": "shell",
+      "command": "alembic upgrade head",
+      "problemMatcher": []
+    },
+    {
+      "label": "Database Migration (Create)",
+      "type": "shell",
+      "command": "alembic revision --autogenerate -m \"${input:migrationMessage}\"",
+      "problemMatcher": []
+    },
+    {
+      "label": "Install Dependencies",
+      "type": "shell",
+      "command": "pip install -r requirements.txt",
+      "problemMatcher": []
+    },
+    {
+      "label": "Install Dev Dependencies",
+      "type": "shell",
+      "command": "pip install -e '.[dev]'",
+      "problemMatcher": []
+    },
+    {
+      "label": "View Docker Logs",
+      "type": "shell",
+      "command": "docker-compose logs -f",
+      "problemMatcher": [],
+      "isBackground": true
+    },
+    {
+      "label": "Open Database (psql)",
+      "type": "shell",
+      "command": "psql postgresql://postgres:postgres@localhost:5432/lugar",
+      "problemMatcher": []
+    }
+  ],
+  "inputs": [
+    {
+      "id": "migrationMessage",
+      "type": "promptString",
+      "description": "Migration message",
+      "default": "update schema"
+    }
+  ]
+}
