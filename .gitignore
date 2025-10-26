@@ -102,6 +102,7 @@ scraped_data/
 error_html/
 downloads/
 photos/
+.trees/
 
 # Alembic (database migrations)
 # Keep migrations/ folder but ignore local test versions
