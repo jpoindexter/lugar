@@ -61,3 +61,16 @@ See [Troubleshooting](#troubleshooting) below for detailed help.
 ---
 
 Continue to: [Quick Start →](./01-quick-start.md)
+
+## macOS Setup (Homebrew)
+
+For macOS users, we recommend the Homebrew setup path:
+
+1. [Homebrew Setup Guide](02a-homebrew-setup.md) - Complete Homebrew installation
+2. [Quick Start](01-quick-start.md) - Get started quickly
+
+**Benefits**:
+- No Docker required
+- Native performance
+- Easy service management with `brew services`
+- LM Studio integration (free local AI)

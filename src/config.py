@@ -105,6 +105,46 @@ class Settings(BaseSettings):
     )
 
     # ==================
+    # Geolocation Services
+    # ==================
+    GEO_PROVIDER: str = Field(
+        default="radar",
+        description="Primary geo provider: 'radar', 'osm', or 'auto'",
+    )
+    GEO_FALLBACK_ENABLED: bool = Field(
+        default=True,
+        description="Enable automatic failover to backup provider",
+    )
+
+    # Radar Maps API
+    RADAR_SECRET_KEY: str | None = Field(
+        default=None,
+        description="Radar Maps API secret key (100K free/month)",
+    )
+    GEO_RADAR_QUOTA_LIMIT: int = Field(
+        default=95000,
+        ge=0,
+        le=100000,
+        description="Radar quota limit before switching to OSM",
+    )
+
+    # OpenStreetMap / Nominatim
+    OSM_USER_AGENT: str = Field(
+        default="Lugar-Apartment-Finder/1.0",
+        description="User-Agent for OSM requests (required by usage policy)",
+    )
+    OSM_TIMEOUT_SECONDS: int = Field(
+        default=5,
+        ge=1,
+        le=30,
+        description="Timeout for OSM API requests",
+    )
+    OSRM_BASE_URL: str = Field(
+        default="https://router.project-osrm.org",
+        description="OSRM routing server base URL",
+    )
+
+    # ==================
     # Scraping
     # ==================
     SCRAPE_INTERVAL_MINUTES: int = Field(
