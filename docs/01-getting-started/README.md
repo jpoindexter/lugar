@@ -17,11 +17,13 @@ Before you begin, ensure you have:
 Choose your installation method:
 
 ### Quick Start (Recommended)
+
 Best for: Getting up and running in 5 minutes with Docker
 
 → [Quick Start Guide](./01-quick-start.md)
 
 ### Manual Installation
+
 Best for: Development or custom setups
 
 → [Installation Guide](./02-installation.md)

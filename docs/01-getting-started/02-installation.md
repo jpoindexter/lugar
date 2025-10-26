@@ -160,6 +160,7 @@ python scripts/seed.py
 Open 4 terminal windows:
 
 **Terminal 1 - API Backend:**
+
 ```bash
 cd apps/api
 source venv/bin/activate
@@ -167,12 +168,14 @@ uvicorn main:app --reload --port 8000
 ```
 
 **Terminal 2 - Web Dashboard:**
+
 ```bash
 cd apps/web
 pnpm dev
 ```
 
 **Terminal 3 - Telegram Bot:**
+
 ```bash
 cd apps/telegram
 source ../api/venv/bin/activate
@@ -180,6 +183,7 @@ python bot.py
 ```
 
 **Terminal 4 - Scraper Worker:**
+
 ```bash
 cd apps/api
 source venv/bin/activate
@@ -273,6 +277,7 @@ lugar/
 ### PostgreSQL Connection Failed
 
 **Check PostgreSQL is running:**
+
 ```bash
 # macOS
 brew services list | grep postgresql
@@ -282,6 +287,7 @@ sudo systemctl status postgresql
 ```
 
 **Create database manually:**
+
 ```bash
 psql -U postgres
 CREATE DATABASE lugar;
@@ -289,6 +295,7 @@ CREATE DATABASE lugar;
 ```
 
 **Connection string format:**
+
 ```
 postgresql://username:password@host:port/database
 ```
@@ -296,12 +303,14 @@ postgresql://username:password@host:port/database
 ### Redis Connection Failed
 
 **Check Redis is running:**
+
 ```bash
 redis-cli ping
 # Should return: PONG
 ```
 
 **Start Redis:**
+
 ```bash
 # macOS
 brew services start redis
@@ -313,11 +322,13 @@ sudo systemctl start redis
 ### Python Package Installation Errors
 
 **Upgrade pip:**
+
 ```bash
 pip install --upgrade pip setuptools wheel
 ```
 
 **Install build dependencies:**
+
 ```bash
 # macOS
 brew install python-build-dependencies
@@ -329,6 +340,7 @@ sudo apt install python3-dev build-essential
 ### pnpm Installation Issues
 
 **Clear cache:**
+
 ```bash
 pnpm store prune
 rm -rf node_modules
@@ -338,6 +350,7 @@ pnpm install
 ### Port Already in Use
 
 **Find and kill process:**
+
 ```bash
 # Find process on port 3000
 lsof -i :3000
@@ -347,6 +360,7 @@ kill -9 <PID>
 ```
 
 **Or change port:**
+
 ```bash
 # Next.js
 PORT=3001 pnpm dev

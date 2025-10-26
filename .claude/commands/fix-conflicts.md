@@ -5,11 +5,13 @@ Parse $ARGUMENTS for worktree name (required).
 Steps:
 
 1. **Navigate to worktree**:
+
    ```bash
    cd .trees/$WORKTREE_NAME
    ```
 
 2. **Verify conflicts exist**:
+
    ```bash
    if ! git status | grep -q "Unmerged paths"; then
      echo "No merge conflicts detected."
@@ -19,6 +21,7 @@ Steps:
    ```
 
 3. **Identify all conflicting files**:
+
    ```bash
    echo "╔═══════════════════════════════════════════════════════════════╗"
    echo "║              MERGE CONFLICT RESOLUTION                       ║"
@@ -32,6 +35,7 @@ Steps:
    ```
 
 4. **For each conflicting file, show conflict summary**:
+
    ```bash
    for file in $CONFLICT_FILES; do
      echo ""
@@ -50,6 +54,7 @@ Steps:
    ```
 
 5. **Attempt auto-resolution for simple conflicts**:
+
    ```bash
    echo ""
    echo "Attempting auto-resolution..."
@@ -90,6 +95,7 @@ Steps:
    ```
 
 6. **Show remaining conflicts that need manual resolution**:
+
    ```bash
    REMAINING_CONFLICTS=$(git diff --name-only --diff-filter=U | wc -l)
 
@@ -124,6 +130,7 @@ Steps:
    ```
 
 7. **Wait for manual resolution** (interactive):
+
    ```bash
    echo ""
    echo "After resolving conflicts:"
@@ -136,6 +143,7 @@ Steps:
    ```
 
 8. **Verify resolution**:
+
    ```bash
    if git status | grep -q "Unmerged paths"; then
      echo "⚠️  Some conflicts still remain. Please resolve all conflicts."
@@ -146,6 +154,7 @@ Steps:
    ```
 
 9. **Run tests to verify resolution**:
+
    ```bash
    echo ""
    echo "Running tests to verify conflict resolution..."
@@ -161,6 +170,7 @@ Steps:
    ```
 
 10. **Complete the merge**:
+
     ```bash
     echo ""
     echo "Creating merge commit..."
@@ -182,20 +192,24 @@ Steps:
     ```
 
 **Examples:**
+
 - `/fix-conflicts scrapers` → Resolve conflicts in scrapers worktree
 - `/fix-conflicts telegram-bot` → Resolve conflicts in telegram-bot
 
 **When to use:**
+
 - After `/sync-worktree` fails with conflicts
 - After `/merge-feature` aborts due to conflicts
 - When git merge or rebase shows conflict errors
 
 **Auto-resolved conflicts:**
+
 - `requirements.txt` → Combines both, keeps unique
 - Simple import additions → Attempts to merge both
 - Formatting differences → Defers to black formatter
 
 **Manual resolution required:**
+
 - Config files (pyproject.toml, package.json)
 - Logic conflicts in Python code
 - Conflicting function definitions

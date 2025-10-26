@@ -38,6 +38,7 @@ docker-compose exec app alembic upgrade head
 The `docker-compose.yml` defines 3 services:
 
 ### 1. PostgreSQL Database
+
 ```yaml
 postgres:
   image: postgres:14-alpine
@@ -52,6 +53,7 @@ postgres:
 ```
 
 ### 2. Redis (Optional - for caching)
+
 ```yaml
 redis:
   image: redis:7-alpine
@@ -60,6 +62,7 @@ redis:
 ```
 
 ### 3. Application
+
 ```yaml
 app:
   build: .
@@ -100,6 +103,7 @@ SCRAPE_INTERVAL_MINUTES=30
 ### Search Criteria (config/preferences.json)
 
 Already configured, edit as needed:
+
 ```json
 {
   "criteria": {
@@ -113,16 +117,19 @@ Already configured, edit as needed:
 ## Commands
 
 ### Start Services
+
 ```bash
 docker-compose up -d
 ```
 
 ### Stop Services
+
 ```bash
 docker-compose down
 ```
 
 ### View Logs
+
 ```bash
 # All services
 docker-compose logs -f
@@ -135,6 +142,7 @@ docker-compose logs --tail=100 app
 ```
 
 ### Restart Services
+
 ```bash
 # Restart all
 docker-compose restart
@@ -144,6 +152,7 @@ docker-compose restart app
 ```
 
 ### Update Code
+
 ```bash
 # Pull latest code
 git pull origin main
@@ -187,6 +196,7 @@ docker-compose exec app /bin/bash
 ## Monitoring
 
 ### Health Check
+
 ```bash
 # Check if services are running
 docker-compose ps
@@ -199,6 +209,7 @@ docker-compose ps
 ```
 
 ### Resource Usage
+
 ```bash
 # Container stats
 docker stats
@@ -213,6 +224,7 @@ docker system prune -a
 ### Logs
 
 Logs are persisted in `./logs/` directory:
+
 ```bash
 # View logs on host
 tail -f logs/lugar.log
@@ -245,6 +257,7 @@ secrets:
 ```
 
 Create secrets:
+
 ```bash
 echo "postgresql://..." | docker secret create database_url -
 echo "123456789:ABC..." | docker secret create telegram_bot_token -
@@ -253,6 +266,7 @@ echo "123456789:ABC..." | docker secret create telegram_bot_token -
 ### Enable Auto-Restart
 
 Ensure service restarts on failure:
+
 ```yaml
 app:
   restart: unless-stopped  # or 'always'
@@ -261,6 +275,7 @@ app:
 ### Set Resource Limits
 
 Prevent memory/CPU overuse:
+
 ```yaml
 app:
   deploy:
@@ -275,6 +290,7 @@ app:
 ### Logging Configuration
 
 Use JSON logging for production:
+
 ```yaml
 app:
   logging:
@@ -289,12 +305,14 @@ app:
 ### Automated Backups
 
 Add to crontab on host:
+
 ```bash
 # Daily database backup at 2 AM
 0 2 * * * cd /path/to/lugar && docker-compose exec -T postgres pg_dump -U postgres lugar | gzip > backups/lugar_$(date +\%Y\%m\%d).sql.gz
 ```
 
 ### Restore from Backup
+
 ```bash
 gunzip < backups/lugar_20250101.sql.gz | docker-compose exec -T postgres psql -U postgres lugar
 ```
@@ -302,6 +320,7 @@ gunzip < backups/lugar_20250101.sql.gz | docker-compose exec -T postgres psql -U
 ## Troubleshooting
 
 ### Can't connect to PostgreSQL
+
 ```bash
 # Check if PostgreSQL is running
 docker-compose ps postgres
@@ -314,6 +333,7 @@ docker-compose exec app python -c "from src.database import engine; print(engine
 ```
 
 ### App keeps restarting
+
 ```bash
 # Check logs for error
 docker-compose logs --tail=50 app
@@ -325,6 +345,7 @@ docker-compose logs --tail=50 app
 ```
 
 ### Out of disk space
+
 ```bash
 # Check disk usage
 docker system df
@@ -340,6 +361,7 @@ docker-compose exec postgres vacuumdb -U postgres -d lugar -f
 ```
 
 ### Slow scraping
+
 ```bash
 # Check if rate limiting is too aggressive
 # Edit config/scrapers.json:
@@ -358,6 +380,7 @@ docker-compose restart app
 ### Multi-Stage Build (Smaller Images)
 
 The `Dockerfile` uses multi-stage builds:
+
 ```dockerfile
 # Builder stage - compile dependencies
 FROM python:3.11-slim as builder
@@ -372,6 +395,7 @@ COPY --from=builder /usr/local/lib/python3.11/site-packages /usr/local/lib/pytho
 ### Docker Networks
 
 Services communicate via Docker network:
+
 ```bash
 # List networks
 docker network ls

@@ -5,6 +5,7 @@ The web dashboard is a planned future feature for browsing and managing listings
 ## Planned Features
 
 ### Browse Listings
+
 - Grid/list view of all scraped listings
 - Filter by price, size, neighborhood, score
 - Sort by date, price, score, distance
@@ -12,6 +13,7 @@ The web dashboard is a planned future feature for browsing and managing listings
 - Map view showing all listings
 
 ### Listing Details
+
 - Full listing information
 - Photo gallery
 - AI analysis and score
@@ -20,6 +22,7 @@ The web dashboard is a planned future feature for browsing and managing listings
 - Similar listings
 
 ### User Actions
+
 - Mark as favorite
 - Mark as viewed
 - Hide listing
@@ -28,12 +31,14 @@ The web dashboard is a planned future feature for browsing and managing listings
 - Schedule viewing reminder
 
 ### Comparison Tool
+
 - Side-by-side comparison of 2-4 listings
 - Highlight differences
 - Pros/cons summary
 - AI recommendation for best choice
 
 ### Dashboard & Statistics
+
 - Total listings tracked
 - New listings today/week
 - Average scores
@@ -42,6 +47,7 @@ The web dashboard is a planned future feature for browsing and managing listings
 - Search history
 
 ### Settings
+
 - Edit search criteria via web form
 - Manage notification preferences
 - Configure scraper sources
@@ -81,6 +87,7 @@ All comparison, analysis, and management features.
 - Lightweight and fast
 
 Web dashboard adds:
+
 - Better for reviewing many listings at once
 - Richer visualizations (maps, charts)
 - More complex filtering

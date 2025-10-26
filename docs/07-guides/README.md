@@ -40,6 +40,7 @@ New to Lugar? Start here:
 ### Change Search Criteria
 
 Edit `config/preferences.json`:
+
 ```bash
 nano config/preferences.json
 # Make changes
@@ -49,6 +50,7 @@ docker-compose restart app  # If using Docker
 ### Pause Notifications Temporarily
 
 Via Telegram:
+
 ```
 /pause 2h
 ```
@@ -56,6 +58,7 @@ Via Telegram:
 ### View Recent Matches
 
 Via Telegram:
+
 ```
 /recent 10
 ```

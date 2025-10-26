@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Infrastructure
+
 - Complete project foundation setup
 - Python packaging with pyproject.toml
 - Database migrations with Alembic
@@ -19,6 +20,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - 21 custom Claude Code commands
 
 ### Documentation
+
 - Complete documentation suite in docs/
 - Product Requirements Document (PRD.md)
 - Getting started guides
@@ -29,6 +31,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Contributing guidelines
 
 ### Dependencies Added
+
 - aiolimiter==1.1.0 (async rate limiting)
 - python-json-logger==2.0.7 (JSON logging)
 - colorlog==6.8.0 (colored console logs)
@@ -41,20 +44,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - types-pytz, types-python-dateutil (type stubs)
 
 ### Dependencies Updated
+
 - playwright: 1.41.0 → 1.42.0
 
 ### Dependencies Removed
+
 - requests==2.31.0 (replaced by httpx)
 
 ## [0.1.0] - 2025-01-26
 
 ### Added
+
 - Initial project structure
 - Docker development environment
 - Configuration management system
 - Comprehensive documentation
 
 ### Infrastructure
+
 - PostgreSQL database setup
 - FastAPI application skeleton
 - Telegram bot skeleton
@@ -62,6 +69,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Docker Compose configuration
 
 ### Documentation
+
 - README.md
 - CLAUDE.md (Claude Code instructions)
 - PRD.md (Product Requirements)

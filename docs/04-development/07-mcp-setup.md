@@ -5,6 +5,7 @@ This guide explains how to configure Model Context Protocol (MCP) servers for ac
 ## What are MCP Servers?
 
 MCP servers provide Claude Code with specialized capabilities:
+
 - **postgres**: Direct database query execution and schema inspection
 - **puppeteer**: Browser automation for scraper testing
 - **google-maps**: Location services for neighborhood analysis
@@ -69,6 +70,7 @@ npm install -g @modelcontextprotocol/server-postgres
 ```
 
 **Usage Examples**:
+
 - "Show me all listings from the last 24 hours"
 - "What's the schema for the listings table?"
 - "Run this migration: ALTER TABLE listings ADD COLUMN ai_score INTEGER"
@@ -119,6 +121,7 @@ npm install -g @modelcontextprotocol/server-puppeteer
 ```
 
 **Usage Examples**:
+
 - "Navigate to idealista.com and screenshot the search results"
 - "Test if this listing URL loads correctly: https://..."
 - "Extract all apartment cards from this Fotocasa page"
@@ -139,6 +142,7 @@ npm install -g @modelcontextprotocol/server-google-maps
 ```
 
 **API Key Required**:
+
 1. Go to [Google Cloud Console](https://console.cloud.google.com/)
 2. Create new project or select existing
 3. Enable **Maps JavaScript API**, **Geocoding API**, **Places API**
@@ -171,6 +175,7 @@ export GOOGLE_MAPS_API_KEY="YOUR_API_KEY_HERE"
 ```
 
 Then reference in config:
+
 ```json
 {
   "mcpServers": {
@@ -186,6 +191,7 @@ Then reference in config:
 ```
 
 **Usage Examples**:
+
 - "Geocode this address: Carrer de Mallorca 401, Barcelona"
 - "Calculate commute time from Eixample to Plaça de Catalunya at 9am"
 - "Find nearby metro stations within 500m of this listing"
@@ -229,10 +235,13 @@ After adding MCP servers to config:
 
 1. **Restart Claude Desktop** completely (quit and reopen)
 2. **Check MCP status** in Claude Code:
+
    ```
    Ask Claude: "What MCP servers are available?"
    ```
+
 3. **Test each server**:
+
    ```
    postgres: "Show me the database schema"
    puppeteer: "Navigate to google.com and take a screenshot"
@@ -246,17 +255,23 @@ After adding MCP servers to config:
 **Error**: "Connection refused" or "database does not exist"
 
 **Solutions**:
+
 1. Check PostgreSQL is running:
+
    ```bash
    docker-compose ps postgres
    # or
    pg_isready -h localhost -p 5432
    ```
+
 2. Verify DATABASE_URL is correct:
+
    ```bash
    psql postgresql://postgres:postgres@localhost:5432/lugar
    ```
+
 3. Create database if missing:
+
    ```bash
    createdb lugar
    ```
@@ -266,7 +281,9 @@ After adding MCP servers to config:
 **Error**: "Failed to launch browser"
 
 **Solutions**:
+
 1. Install Chrome/Chromium:
+
    ```bash
    # macOS
    brew install --cask google-chrome
@@ -274,11 +291,15 @@ After adding MCP servers to config:
    # Ubuntu/Debian
    sudo apt-get install chromium-browser
    ```
+
 2. Clear npx cache:
+
    ```bash
    npx clear-npx-cache
    ```
+
 3. Install puppeteer manually:
+
    ```bash
    npm install -g puppeteer
    ```
@@ -288,10 +309,13 @@ After adding MCP servers to config:
 **Error**: "Invalid API key" or "API not enabled"
 
 **Solutions**:
+
 1. Verify API key is set:
+
    ```bash
    echo $GOOGLE_MAPS_API_KEY
    ```
+
 2. Check APIs are enabled in Google Cloud Console:
    - Maps JavaScript API
    - Geocoding API
@@ -304,7 +328,9 @@ After adding MCP servers to config:
 **Error**: "No MCP servers available"
 
 **Solutions**:
+
 1. Check config file location:
+
    ```bash
    # macOS
    cat ~/Library/Application\ Support/Claude/claude_desktop_config.json
@@ -312,13 +338,17 @@ After adding MCP servers to config:
    # Linux
    cat ~/.config/Claude/claude_desktop_config.json
    ```
+
 2. Validate JSON syntax:
+
    ```bash
    # macOS
    python3 -m json.tool ~/Library/Application\ Support/Claude/claude_desktop_config.json
    ```
+
 3. Restart Claude Desktop completely
 4. Check Node.js version:
+
    ```bash
    node --version  # Should be 18+
    ```
@@ -328,6 +358,7 @@ After adding MCP servers to config:
 **Postgres MCP**: Free (local server)
 **Puppeteer MCP**: Free (local browser)
 **Google Maps MCP**:
+
 - Geocoding: $5 per 1000 requests (first $200/month free)
 - Directions: $5 per 1000 requests
 - Places: $17 per 1000 requests
@@ -376,6 +407,7 @@ After adding MCP servers to config:
 ## Next Steps
 
 After MCP setup:
+
 1. Test each server with simple queries
 2. Integrate MCP queries into development workflow
 3. Document common MCP queries in custom commands

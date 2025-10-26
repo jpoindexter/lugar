@@ -14,10 +14,10 @@ Project structure rules (from CLAUDE.md and analysis):
 
 import sys
 from pathlib import Path
-from typing import Dict, List, Tuple
+
 
 # Directory organization rules
-ORGANIZATION_RULES: Dict[str, List[str]] = {
+ORGANIZATION_RULES: dict[str, list[str]] = {
     # Pattern: expected_directory
     "*_scraper.py": ["src/scrapers"],
     "scraper_*.py": ["src/scrapers"],
@@ -31,7 +31,7 @@ ORGANIZATION_RULES: Dict[str, List[str]] = {
 }
 
 # Files that must be in specific locations
-REQUIRED_LOCATIONS: Dict[str, str] = {
+REQUIRED_LOCATIONS: dict[str, str] = {
     "main.py": "src",
     "config.py": "src",
     "database.py": "src",
@@ -40,7 +40,7 @@ REQUIRED_LOCATIONS: Dict[str, str] = {
 }
 
 
-def check_file_location(filepath: Path) -> Tuple[bool, str]:
+def check_file_location(filepath: Path) -> tuple[bool, str]:
     """
     Check if a file is in the correct directory.
 
@@ -88,12 +88,11 @@ def check_file_location(filepath: Path) -> Tuple[bool, str]:
                 actual_dir = str(filepath.parent)
                 if not any(expected in actual_dir for expected in expected_dirs):
                     return False, " or ".join(expected_dirs)
-        else:
-            # Exact match
-            if filename == pattern:
-                actual_dir = str(filepath.parent)
-                if not any(expected in actual_dir for expected in expected_dirs):
-                    return False, " or ".join(expected_dirs)
+        # Exact match
+        elif filename == pattern:
+            actual_dir = str(filepath.parent)
+            if not any(expected in actual_dir for expected in expected_dirs):
+                return False, " or ".join(expected_dirs)
 
     return True, ""
 
@@ -101,7 +100,7 @@ def check_file_location(filepath: Path) -> Tuple[bool, str]:
 def main() -> int:
     """Check all Python files in the project."""
     # Find all Python files
-    root = Path(".")
+    root = Path()
     python_files = list(root.rglob("*.py"))
 
     # Exclude patterns
@@ -119,12 +118,10 @@ def main() -> int:
 
     # Filter out excluded files
     python_files = [
-        f
-        for f in python_files
-        if not any(pattern in str(f) for pattern in exclude_patterns)
+        f for f in python_files if not any(pattern in str(f) for pattern in exclude_patterns)
     ]
 
-    failures: List[Tuple[Path, str]] = []
+    failures: list[tuple[Path, str]] = []
 
     for filepath in python_files:
         is_valid, expected = check_file_location(filepath)
@@ -137,7 +134,7 @@ def main() -> int:
         print("=" * 80)
 
         for filepath, expected in failures:
-            print(f"{str(filepath):<50} {expected:<30}")
+            print(f"{filepath!s:<50} {expected:<30}")
 
         print(f"\n{len(failures)} file(s) in wrong locations.")
         print("\nTo fix:")

@@ -3,17 +3,20 @@ Update worktree branch with latest changes from main.
 This is essential for keeping feature branches up-to-date and avoiding large merge conflicts.
 
 Parse $ARGUMENTS:
+
 - Worktree name: database, scrapers, ai-agents, telegram-bot (required)
 - `--rebase` flag (optional) - Use rebase instead of merge
 
 Steps:
 
 1. **Navigate to worktree**:
+
    ```bash
    cd .trees/$WORKTREE_NAME
    ```
 
 2. **Stash uncommitted changes** (if any):
+
    ```bash
    # Check for uncommitted changes
    if git status --porcelain | grep -q .; then
@@ -24,11 +27,13 @@ Steps:
    ```
 
 3. **Fetch latest main**:
+
    ```bash
    git fetch origin main
    ```
 
 4. **Show what will be merged**:
+
    ```bash
    echo "Changes in main since your branch:"
    git log HEAD..origin/main --oneline --no-merges
@@ -41,18 +46,21 @@ Steps:
 5. **Merge or rebase**:
 
    **If --rebase flag:**
+
    ```bash
    echo "Rebasing onto main..."
    git rebase origin/main
    ```
 
    **Default (merge):**
+
    ```bash
    echo "Merging main into feature branch..."
    git merge origin/main --no-edit
    ```
 
 6. **Handle conflicts** (if any):
+
    ```bash
    if git status | grep -q "Unmerged paths"; then
      echo "⚠️  Merge conflicts detected!"
@@ -74,6 +82,7 @@ Steps:
    ```
 
 7. **Pop stash** (if we stashed earlier):
+
    ```bash
    if [[ "$STASHED" == "true" ]]; then
      echo "Restoring stashed changes..."
@@ -82,6 +91,7 @@ Steps:
    ```
 
 8. **Run quick tests** (verify merge didn't break anything):
+
    ```bash
    echo "Running quick tests to verify merge..."
 
@@ -98,6 +108,7 @@ Steps:
    ```
 
 9. **Display success summary**:
+
    ```
    ✓ Worktree synced with main!
 
@@ -115,10 +126,12 @@ Steps:
    ```
 
 **Examples:**
+
 - `/sync-worktree scrapers` → Merge main into scrapers
 - `/sync-worktree ai-agents --rebase` → Rebase ai-agents onto main
 
 **When to use:**
+
 - Daily (or every few hours) to stay current with main
 - Before creating a PR
 - After another feature merges to main

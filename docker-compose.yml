@@ -152,6 +152,56 @@ services:
     profiles:
       - dev-tools
 
+  # Test Database (In-Memory PostgreSQL for fast integration tests)
+  postgres-test:
+    image: postgres:14-alpine
+    container_name: lugar-postgres-test
+    environment:
+      POSTGRES_DB: lugar_test
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password
+      POSTGRES_HOST_AUTH_METHOD: trust
+    ports:
+      - "5433:5432"
+    tmpfs:
+      - /var/lib/postgresql/data  # In-memory for speed
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 3s
+      retries: 3
+    networks:
+      - lugar-test-network
+    profiles:
+      - test
+
+  # Test Runner (Run integration/E2E tests with Docker services)
+  test-runner:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: lugar-test-runner
+    environment:
+      - DATABASE_URL=postgresql://postgres:password@postgres-test:5432/lugar_test
+      - ENVIRONMENT=test
+      - LOG_LEVEL=DEBUG
+      # Override external API keys to prevent real calls
+      - ANTHROPIC_API_KEY=test_key_anthropic
+      - OPENAI_API_KEY=test_key_openai
+      - TELEGRAM_BOT_TOKEN=test_token_123456789
+      - TELEGRAM_CHAT_ID=123456789
+    volumes:
+      - .:/app
+      - /app/venv
+    depends_on:
+      postgres-test:
+        condition: service_healthy
+    command: pytest tests/integration/ tests/e2e/ -v --cov=src --cov-report=html --cov-report=term
+    networks:
+      - lugar-test-network
+    profiles:
+      - test
+
 volumes:
   postgres_data:
     driver: local
@@ -162,6 +212,8 @@ volumes:
 
 networks:
   lugar-network:
+    driver: bridge
+  lugar-test-network:
     driver: bridge
 
 # Usage:
@@ -180,6 +232,10 @@ networks:
 #
 # Start with dev tools (PgAdmin):
 #   docker-compose --profile dev-tools up -d
+#
+# Run integration/E2E tests:
+#   docker-compose --profile test up --abort-on-container-exit
+#   docker-compose --profile test run test-runner pytest tests/integration/ -v
 #
 # View logs:
 #   docker-compose logs -f

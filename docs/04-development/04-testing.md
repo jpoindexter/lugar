@@ -504,6 +504,7 @@ jobs:
 ## Best Practices
 
 ### 1. Test Naming
+
 ```python
 # Good
 def test_idealista_parses_price_correctly():
@@ -515,6 +516,7 @@ def test_stuff():
 ```
 
 ### 2. Arrange-Act-Assert Pattern
+
 ```python
 def test_something():
     # Arrange - setup
@@ -530,6 +532,7 @@ def test_something():
 ```
 
 ### 3. One Assertion Per Test
+
 ```python
 # Good - focused
 def test_price_parsing():
@@ -546,6 +549,7 @@ def test_listing_creation():
 ```
 
 ### 4. Use Fixtures for Reusable Data
+
 ```python
 @pytest.fixture
 def sample_listing():

@@ -5,7 +5,9 @@ Deploy Lugar to production.
 ## Deployment Options
 
 ### 1. Docker (Recommended for MVP)
+
 Run anywhere Docker is supported. Best for:
+
 - Local deployment (your own computer/server)
 - Self-hosted VPS
 - Simple setup
@@ -13,7 +15,9 @@ Run anywhere Docker is supported. Best for:
 [Docker Deployment Guide](./01-docker.md)
 
 ### 2. Railway.app (Free Tier)
+
 Easy PaaS with generous free tier. Best for:
+
 - Quick deployment
 - No infrastructure management
 - Built-in PostgreSQL
@@ -21,7 +25,9 @@ Easy PaaS with generous free tier. Best for:
 [Railway Deployment Guide](./02-railway.md)
 
 ### 3. Render.com (Free Tier)
+
 Alternative PaaS with free tier. Best for:
+
 - Free PostgreSQL  (limited)
 - Auto-deploy from GitHub
 - Simple configuration
@@ -51,6 +57,7 @@ All deployment options require:
 - [ ] PostgreSQL database (local or cloud)
 
 Optional:
+
 - [ ] Custom domain
 - [ ] SSL certificate (usually auto)
 
@@ -128,6 +135,7 @@ railway up
 ### Verify Deployment
 
 1. **Check service is running:**
+
    ```bash
    # Docker
    docker ps
@@ -143,6 +151,7 @@ railway up
    Send `/status` command to your bot. Should respond with system status.
 
 3. **Check logs:**
+
    ```bash
    # Docker
    docker-compose logs -f app
@@ -179,12 +188,14 @@ railway run alembic upgrade head
 ### Monitoring
 
 **Check system health:**
+
 - Send `/status` via Telegram regularly
 - Check logs for errors
 - Monitor database size
 - Watch API usage (AI costs)
 
 **Set up alerts:**
+
 - Discord webhook for errors (optional)
 - Email alerts for system down (optional)
 - Budget alerts for AI usage
@@ -192,13 +203,17 @@ railway run alembic upgrade head
 ## Scaling
 
 ### Vertical Scaling
+
 Increase resources if needed:
+
 - More RAM (larger database caching)
 - More CPU (faster scraping)
 - More disk (more listing history)
 
 ### Horizontal Scaling
+
 Not needed for MVP (monitoring 2-3 sites). In future:
+
 - Separate scraper workers
 - Load-balanced API servers
 - Redis for caching
@@ -208,6 +223,7 @@ Not needed for MVP (monitoring 2-3 sites). In future:
 ### Database Backups
 
 **Docker (pg_dump):**
+
 ```bash
 docker-compose exec postgres pg_dump -U postgres lugar > backup.sql
 ```
@@ -221,6 +237,7 @@ Manual backups via dashboard.
 ### Configuration Backups
 
 Backup these files:
+
 - `config/preferences.json`
 - `config/scrapers.json`
 - `.env` (securely!)
@@ -228,24 +245,28 @@ Backup these files:
 ## Troubleshooting
 
 ### Service won't start
+
 1. Check environment variables are set correctly
 2. Check database connection
 3. View logs for error messages
 4. Verify all dependencies installed
 
 ### Bot not responding
+
 1. Check `TELEGRAM_BOT_TOKEN` is correct
 2. Check `TELEGRAM_CHAT_ID` is correct
 3. Verify bot has started (check logs)
 4. Try restarting service
 
 ### No listings being scraped
+
 1. Check scraper configuration
 2. Verify internet connection
 3. Check for rate limiting
 4. View scraper logs for errors
 
 ### Database connection errors
+
 1. Check `DATABASE_URL` format
 2. Verify database is running
 3. Check database credentials
@@ -254,12 +275,14 @@ Backup these files:
 ## Security
 
 ### Secrets Management
+
 - Never commit `.env` to git
 - Use environment variables for all secrets
 - Rotate API keys periodically
 - Use strong database passwords
 
 ### Network Security
+
 - Use HTTPS for all external connections
 - Restrict database access to app only
 - Use firewalls where available
@@ -268,12 +291,14 @@ Backup these files:
 ## Cost Estimation
 
 **Free Tier (Recommended for MVP):**
+
 - Railway/Render: Free tier sufficient for 2-3 sites
 - PostgreSQL: Free tier (10GB usually enough)
 - AI (Claude Haiku): ~$5-10/month for active hunting
 - **Total:** ~$5-10/month
 
 **Paid (Future):**
+
 - VPS (DigitalOcean/Linode): $5-10/month
 - Managed PostgreSQL: $15/month
 - AI (more usage): $20-50/month

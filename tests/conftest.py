@@ -9,7 +9,7 @@ Provides fixtures for:
 """
 
 import asyncio
-from typing import AsyncGenerator, Generator
+from collections.abc import AsyncGenerator, Generator
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
@@ -19,6 +19,7 @@ from httpx import AsyncClient
 from sqlalchemy import create_engine
 from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
 from sqlalchemy.orm import Session, sessionmaker
+
 
 # Import these once src/database.py is created
 # from src.database import Base
@@ -81,9 +82,7 @@ async def async_db_engine() -> AsyncGenerator:
 @pytest_asyncio.fixture(scope="function")
 async def async_db_session(async_db_engine) -> AsyncGenerator[AsyncSession, None]:
     """Create async database session for tests."""
-    AsyncSessionLocal = sessionmaker(
-        async_db_engine, class_=AsyncSession, expire_on_commit=False
-    )
+    AsyncSessionLocal = sessionmaker(async_db_engine, class_=AsyncSession, expire_on_commit=False)
     async with AsyncSessionLocal() as session:
         try:
             yield session
@@ -313,3 +312,182 @@ def mock_env_vars(monkeypatch) -> None:
     monkeypatch.setenv("LOG_LEVEL", "DEBUG")
     monkeypatch.setenv("SCRAPE_INTERVAL_MINUTES", "30")
     monkeypatch.setenv("NOTIFICATION_THRESHOLD", "70")
+
+
+# ============================================================================
+# VCR.py Configuration for HTTP Recording/Replay
+# ============================================================================
+
+
+@pytest.fixture(scope="module")
+def vcr_config() -> dict:
+    """
+    VCR.py configuration for recording/replaying HTTP interactions.
+
+    Filters sensitive data from cassettes:
+    - Authorization headers
+    - API keys in query params
+    - Cookies and tokens
+    """
+    return {
+        # Filter sensitive request headers
+        "filter_headers": [
+            "authorization",
+            "cookie",
+            "x-api-key",
+            "user-agent",  # Randomized, causes cassette mismatches
+        ],
+        # Filter sensitive query parameters
+        "filter_query_parameters": [
+            "api_key",
+            "token",
+            "apikey",
+        ],
+        # Filter sensitive POST data
+        "filter_post_data_parameters": [
+            "password",
+            "secret",
+            "api_key",
+        ],
+        # Match requests on method, scheme, host, port, path, query
+        "match_on": ["method", "scheme", "host", "port", "path", "query"],
+        # Cassette storage directory
+        "cassette_library_dir": "tests/cassettes",
+        # Record mode (once = only if cassette doesn't exist)
+        "record_mode": "once",
+    }
+
+
+@pytest.fixture
+def vcr_cassette_dir(request) -> str:
+    """Return cassette directory for current test."""
+    test_dir = request.node.fspath.dirname
+    test_name = request.node.name
+    return f"{test_dir}/cassettes/{test_name}"
+
+
+# ============================================================================
+# respx - httpx Mocking Fixtures
+# ============================================================================
+
+
+@pytest.fixture
+def mock_httpx_client():
+    """
+    Create respx mock router for httpx requests.
+
+    Usage:
+        def test_scraper(mock_httpx_client):
+            mock_httpx_client.get("https://idealista.com/search").mock(
+                return_value=httpx.Response(200, text="<html>...</html>")
+            )
+    """
+    import respx
+
+    with respx.mock:
+        yield respx
+
+
+# ============================================================================
+# Enhanced Telegram Bot Fixtures
+# ============================================================================
+
+
+@pytest.fixture
+def mock_telegram_update_with_args() -> MagicMock:
+    """
+    Mock Telegram Update with command arguments (e.g., /pause 2h).
+
+    Returns unfrozen Update object (required for python-telegram-bot v20.8+).
+    """
+    from telegram import Chat, Message, Update, User
+
+    user = User(id=123456789, first_name="Test", is_bot=False)
+    chat = Chat(id=123456789, type="group")
+    message = Message(
+        message_id=1,
+        date=None,
+        chat=chat,
+        from_user=user,
+        text="/pause 2h",
+    )
+    message._unfreeze()  # Required for ptb v20.x
+    update = Update(update_id=1, message=message)
+    update._unfreeze()
+    return update
+
+
+@pytest.fixture
+def mock_callback_query() -> MagicMock:
+    """
+    Mock Telegram CallbackQuery (inline button press).
+
+    Returns unfrozen CallbackQuery for testing inline keyboard handlers.
+    """
+    from telegram import CallbackQuery, Chat, Message, Update, User
+
+    user = User(id=123456789, first_name="Test", is_bot=False)
+    chat = Chat(id=123456789, type="group")
+    message = Message(message_id=1, date=None, chat=chat, from_user=user, text="Original message")
+    message._unfreeze()
+
+    callback_query = CallbackQuery(
+        id="callback_123",
+        from_user=user,
+        chat_instance="instance_123",
+        data="favorite_12345",  # Callback data
+        message=message,
+    )
+    callback_query._unfreeze()
+
+    update = Update(update_id=2, callback_query=callback_query)
+    update._unfreeze()
+    return update
+
+
+# ============================================================================
+# Time Mocking for APScheduler Tests
+# ============================================================================
+
+
+@pytest.fixture
+def frozen_time():
+    """
+    Freeze time for testing scheduled tasks.
+
+    Usage:
+        def test_scheduler(frozen_time):
+            frozen_time.freeze("2024-01-01 12:00:00")
+            # Run scheduler
+            frozen_time.tick(delta=timedelta(minutes=15))
+            # Verify task ran
+    """
+    from freezegun import freeze_time
+
+    with freeze_time("2024-01-01 12:00:00") as frozen:
+        yield frozen
+
+
+# ============================================================================
+# Docker PostgreSQL Fixture (for integration tests)
+# ============================================================================
+
+
+@pytest.fixture(scope="session")
+def docker_postgres_config():
+    """
+    Configuration for Docker PostgreSQL container.
+
+    Used by pytest-docker to spin up test database.
+    """
+    return {
+        "image": "postgres:14-alpine",
+        "environment": {
+            "POSTGRES_DB": "lugar_test",
+            "POSTGRES_USER": "postgres",
+            "POSTGRES_PASSWORD": "password",
+        },
+        "ports": {
+            "5432/tcp": None,  # Random port
+        },
+    }

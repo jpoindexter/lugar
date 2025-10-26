@@ -3,11 +3,13 @@ Start the development environment with Docker Compose.
 Steps:
 
 1. **Start all services**:
+
    ```bash
    docker-compose up -d
    ```
 
 2. **Wait for services to be ready** (check health):
+
    ```bash
    docker-compose ps
    ```
@@ -15,12 +17,13 @@ Steps:
 3. **Display service status**:
    - Show which services are running
    - Display URLs for each service:
-     - API: http://localhost:8000
-     - Web Dashboard: http://localhost:3000 (if enabled)
+     - API: <http://localhost:8000>
+     - Web Dashboard: <http://localhost:3000> (if enabled)
      - PostgreSQL: localhost:5432
-     - PgAdmin: http://localhost:5050 (if dev-tools profile enabled)
+     - PgAdmin: <http://localhost:5050> (if dev-tools profile enabled)
 
 4. **Quick health check**:
+
    ```bash
    # Check if database is ready
    docker-compose exec postgres pg_isready -U postgres
@@ -30,11 +33,13 @@ Steps:
    ```
 
 5. **Show recent logs** (last 20 lines):
+
    ```bash
    docker-compose logs --tail=20
    ```
 
 6. **Display success message**:
+
    ```
    ✓ Development environment started!
 
@@ -49,6 +54,7 @@ Steps:
    ```
 
 **Optional flags from $ARGUMENTS:**
+
 - `--profile api` → Include API server
 - `--profile dev-tools` → Include PgAdmin
 - `--build` → Rebuild images before starting

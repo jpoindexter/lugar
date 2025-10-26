@@ -266,6 +266,11 @@ markers = [
     "scraper: marks tests for scrapers",
     "ai: marks tests for AI components",
     "telegram: marks tests for Telegram bot",
+    "e2e: marks tests as end-to-end tests",
+    "manual: marks tests requiring manual intervention (VCR.py recording)",
+    "requires_api: marks tests requiring real AI API calls",
+    "requires_docker: marks tests requiring Docker services",
+    "smoke: marks tests for smoke testing (fast, critical paths)",
 ]
 filterwarnings = [
     "error",
@@ -303,6 +308,11 @@ exclude_lines = [
 
 [tool.coverage.html]
 directory = "htmlcov"
+
+# ===== VCR.py - HTTP Recording/Replay =====
+[tool.pytest.ini_options.vcr]
+# VCR.py configuration for pytest-recording
+# Record HTTP interactions to cassettes for deterministic testing
 
 [tool.mypy]
 python_version = "3.11"

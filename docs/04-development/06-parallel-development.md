@@ -20,11 +20,13 @@ This guide explains how to develop multiple features simultaneously using Git wo
 ### Why Use Worktrees for Lugar?
 
 **Problem:**
+
 - Opening multiple Claude Code sessions in the same directory causes file conflicts
 - Working on scrapers, AI agents, and Telegram bot simultaneously overwrites changes
 - Hard to context-switch between features
 
 **Solution:**
+
 - Each worktree is a separate directory on its own branch
 - Open independent Claude Code sessions in each worktree
 - Develop features in complete isolation
@@ -172,6 +174,7 @@ Complete feature delivery: format → test → commit → push → create PR.
 ```
 
 **What it automates:**
+
 1. Format code with black
 2. Run relevant tests
 3. Stage all changes
@@ -196,6 +199,7 @@ Update worktree branch with latest changes from main.
 ```
 
 **What it automates:**
+
 1. Stash uncommitted changes
 2. Fetch origin main
 3. Merge or rebase
@@ -218,6 +222,7 @@ Cross-worktree dashboard showing all development status.
 ```
 
 **What it shows:**
+
 - Table with all worktrees (branch, changes, ahead/behind, last commit)
 - Highlights worktrees needing attention
 - Suggests next actions
@@ -240,6 +245,7 @@ Pre-commit quality checks: format → lint → type check → test.
 ```
 
 **What it automates:**
+
 1. Format code (black)
 2. Type check (mypy)
 3. Lint (flake8)
@@ -262,6 +268,7 @@ Safely merge feature branch to main with validation.
 ```
 
 **What it automates:**
+
 1. Verify PR approved (gh CLI)
 2. Switch to main, pull latest
 3. Merge feature branch (--no-ff)
@@ -286,6 +293,7 @@ Fast commit & push for small changes (skip PR).
 ```
 
 **What it automates:**
+
 1. Format with black
 2. Quick lint check
 3. Stage all changes
@@ -310,6 +318,7 @@ Smart merge conflict resolution with automated fixes.
 ```
 
 **What it automates:**
+
 1. Identify conflicting files
 2. Auto-resolve `requirements.txt` (merge both, keep unique)
 3. Guide manual resolution for complex conflicts
@@ -332,6 +341,7 @@ Smart merge conflict resolution with automated fixes.
 ```
 
 **Health checks:**
+
 1. Branch sync status (ahead/behind remote)
 2. Uncommitted changes
 3. Test suite passing
@@ -357,6 +367,7 @@ Automated worktree setup with dependencies and tests.
 ```
 
 **What it automates:**
+
 1. Create feature branch from base
 2. Create worktree directory
 3. Copy .env configuration
@@ -382,6 +393,7 @@ Safe worktree cleanup with merge validation.
 ```
 
 **What it automates:**
+
 1. Verify feature merged to main
 2. Stash uncommitted changes (backup)
 3. Remove worktree directory
@@ -404,6 +416,7 @@ Complete pre-commit quality suite with coverage gates.
 ```
 
 **What it automates:**
+
 1. Format code (black)
 2. Lint (flake8)
 3. Type check (mypy)
@@ -540,6 +553,7 @@ gh pr create --title "Database models and config system" --base main
 ```
 
 **Deliverables:**
+
 - ✅ `src/database.py` - Listing, ScrapingRun models
 - ✅ `src/config.py` - Config loading from .env and JSON
 - ✅ `migrations/versions/*.py` - Initial database schema
@@ -588,6 +602,7 @@ git push -u origin feature/scrapers
 ```
 
 **Deliverables:**
+
 - ✅ `src/scrapers/base.py` - BaseScraper interface
 - ✅ `src/scrapers/idealista.py` - Idealista scraper
 - ✅ `src/scrapers/fotocasa.py` - Fotocasa scraper
@@ -627,6 +642,7 @@ git push -u origin feature/ai-agents
 ```
 
 **Deliverables:**
+
 - ✅ `src/ai/filter.py` - FilterAgent with scoring logic
 - ✅ `src/ai/analyzer.py` - AnalyzerAgent (optional)
 - ✅ Prompt templates for Claude API
@@ -668,6 +684,7 @@ git push -u origin feature/telegram-bot
 ```
 
 **Deliverables:**
+
 - ✅ `src/telegram/bot.py` - Bot entry point
 - ✅ `src/telegram/commands.py` - Command handlers
 - ✅ `src/telegram/notifier.py` - Notification formatting
@@ -788,12 +805,14 @@ Phase 3:  Telegram Bot        [MERGE LAST]
 ### Minimizing Conflicts
 
 **Low-Risk Files (Independent):**
+
 - `src/scrapers/idealista.py` ← Only scrapers team touches
 - `src/scrapers/fotocasa.py` ← Only scrapers team touches
 - `src/ai/filter.py` ← Only AI team touches
 - `src/telegram/bot.py` ← Only Telegram team touches
 
 **Potential Conflict Files:**
+
 - `src/database.py` ← All teams reference, but only database team creates
 - `src/scrapers/manager.py` ← Multiple scrapers might modify
 - `requirements.txt` ← Teams might add different packages
@@ -802,12 +821,15 @@ Phase 3:  Telegram Bot        [MERGE LAST]
 
 1. **Merge foundation first** (database) to avoid conflicts
 2. **Update feature branches** from main before merging:
+
    ```bash
    cd .trees/scrapers
    git merge main  # Pull in database changes
    ```
+
 3. **Merge features sequentially** (not all at once)
 4. **Use Claude Code to resolve conflicts**:
+
    ```
    Prompt: "Resolve merge conflicts in src/scrapers/manager.py - keep both SCRAPERS dictionary entries"
    ```
@@ -821,6 +843,7 @@ Phase 3:  Telegram Bot        [MERGE LAST]
 **Cause:** Worktree already exists.
 
 **Solution:**
+
 ```bash
 # List existing worktrees
 git worktree list
@@ -839,9 +862,11 @@ git worktree add .trees/database -b feature/database-models
 **Cause:** Working in a worktree but expecting changes in main.
 
 **Solution:**
+
 - Worktrees are isolated
 - Changes in `.trees/scrapers/` don't affect `main` until merged
 - Commit in worktree, then merge to main:
+
   ```bash
   cd /Users/jasonpoindexter/Documents/GitHub/lugar
   git merge feature/scrapers
@@ -854,6 +879,7 @@ git worktree add .trees/database -b feature/database-models
 **Cause:** Commands are in `.claude/commands/` but not visible in Claude Code.
 
 **Solution:**
+
 ```bash
 # Restart Claude Code session
 # Commands should appear in slash command menu
@@ -873,6 +899,7 @@ git merge main  # Pull in custom commands from main
 **Cause:** Multiple teams added different packages.
 
 **Solution:**
+
 ```bash
 # Accept both changes (union of dependencies)
 # Manually edit requirements.txt to include all packages
@@ -891,6 +918,7 @@ git commit
 **Cause:** Database feature not merged to main, or worktree not updated.
 
 **Solution:**
+
 ```bash
 # Option 1: Merge database to main first
 cd /Users/jasonpoindexter/Documents/GitHub/lugar
@@ -1051,6 +1079,7 @@ cd /Users/jasonpoindexter/Documents/GitHub/lugar/.trees/telegram-bot
 ## Next Steps
 
 1. **Start with Database** (Phase 1):
+
    ```bash
    cd .trees/database
    # Open Claude Code

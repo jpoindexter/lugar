@@ -5,6 +5,7 @@ Complete guide to setting up Telegram notifications for Lugar.
 ## Overview
 
 You'll need to:
+
 1. Create a Telegram bot (5 minutes)
 2. Create a private group with your wife
 3. Add the bot to the group
@@ -74,6 +75,7 @@ TELEGRAM_BOT_TOKEN=123456789:ABCdefGHIjklMNOpqrsTUVwxyz1234567
 4. Add it to the group
 
 Your group should now have 3 members:
+
 - You
 - Your wife
 - BarcelonaApartmentBot
@@ -108,6 +110,7 @@ If you already have Lugar running:
 
 1. In the group, send any message (e.g., "Hello")
 2. Check Lugar logs for the chat ID:
+
    ```bash
    docker-compose logs app | grep "chat_id"
    ```
@@ -134,6 +137,7 @@ nano .env
 ```
 
 Add your tokens:
+
 ```bash
 # Telegram Configuration
 TELEGRAM_BOT_TOKEN=123456789:ABCdefGHIjklMNOpqrsTUVwxyz1234567
@@ -155,11 +159,13 @@ docker-compose logs -f app
 ### 5.1: Send /start Command
 
 In your Telegram group, send:
+
 ```
 /start
 ```
 
 The bot should respond with a welcome message:
+
 ```
 👋 Welcome to Lugar!
 
@@ -174,11 +180,13 @@ Currently monitoring:
 ### 5.2: Check System Status
 
 Send:
+
 ```
 /status
 ```
 
 Expected response:
+
 ```
 ✅ System Running
 
@@ -191,10 +199,12 @@ Expected response:
 ### 5.3: Wait for First Notification
 
 Notifications will arrive when:
+
 1. Next scrape finds a new listing (happens every 30 minutes)
 2. The listing scores above threshold (default: 70/100)
 
 To test immediately, temporarily lower threshold:
+
 ```json
 // config/preferences.json
 {
@@ -209,12 +219,14 @@ Then restart and wait for next scrape.
 ### Bot not responding to /start
 
 **Check:**
+
 1. Is bot added to group? (Check group members)
 2. Is `TELEGRAM_BOT_TOKEN` correct in `.env`?
 3. Is Lugar app running? (`docker-compose ps`)
 4. Check logs: `docker-compose logs app`
 
 **Fix:**
+
 ```bash
 # Restart app
 docker-compose restart app
@@ -225,12 +237,14 @@ docker-compose restart app
 ### Bot responds but no notifications
 
 **Check:**
+
 1. Is `TELEGRAM_CHAT_ID` correct (with minus sign)?
 2. Are any listings being scraped? (Check `/status`)
 3. Is notification threshold too high?
 4. Are quiet hours enabled?
 
 **Fix:**
+
 ```bash
 # Temporarily lower threshold
 echo '{"notification_threshold": 0}' > config/preferences.json
@@ -260,6 +274,7 @@ TELEGRAM_CHAT_ID=123456789
 **Problem:** You have multiple instances of Lugar running
 
 **Fix:**
+
 ```bash
 # Stop all instances
 docker-compose down
@@ -316,6 +331,7 @@ application.add_handler(CommandHandler("custom", handle_custom))
 ### Recommended Settings
 
 Message @BotFather:
+
 ```
 You: /mybots
 BotFather: Choose a bot
@@ -342,11 +358,13 @@ You: Bot Settings → Group Privacy → Turn OFF
 ### Keep Token Secret
 
 **Never:**
+
 - Commit token to git
 - Share token publicly
 - Post token in screenshots
 
 **Always:**
+
 - Store in `.env` (gitignored)
 - Use environment variables
 - Rotate token if exposed
@@ -365,6 +383,7 @@ If your token is exposed:
 ### Verify It's Your Bot
 
 Before trusting a bot:
+
 1. Check it was created by @BotFather
 2. Verify bot username matches what you created
 3. Only add to private group, not public groups
@@ -379,6 +398,6 @@ Now that Telegram is set up:
 
 ## Reference
 
-- **Telegram Bot API Docs:** https://core.telegram.org/bots/api
-- **@BotFather:** https://t.me/botfather
-- **python-telegram-bot Docs:** https://docs.python-telegram-bot.org/
+- **Telegram Bot API Docs:** <https://core.telegram.org/bots/api>
+- **@BotFather:** <https://t.me/botfather>
+- **python-telegram-bot Docs:** <https://docs.python-telegram-bot.org/>

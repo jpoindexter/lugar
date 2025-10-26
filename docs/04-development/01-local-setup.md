@@ -5,6 +5,7 @@ Complete guide for setting up a Lugar development environment.
 ## Prerequisites
 
 Ensure you have installed:
+
 - Python 3.11+
 - PostgreSQL 14+
 - Git
@@ -65,6 +66,7 @@ Edit `config/preferences.json` with your actual apartment criteria.
 See [Telegram Setup Guide](../07-guides/01-telegram-setup.md) for detailed instructions.
 
 **Quick version**:
+
 1. Message @BotFather → `/newbot`
 2. Get bot token
 3. Create group, add bot
@@ -88,18 +90,21 @@ docker-compose down
 ### Option 2: Manual (Multiple Terminals)
 
 **Terminal 1 - Scraper**:
+
 ```bash
 source venv/bin/activate
 python -m src.scheduler
 ```
 
 **Terminal 2 - Telegram Bot**:
+
 ```bash
 source venv/bin/activate
 python -m src.telegram.bot
 ```
 
 **Terminal 3 - API (optional)**:
+
 ```bash
 source venv/bin/activate
 uvicorn src.main:app --reload
@@ -157,6 +162,7 @@ listings = session.query(Listing).all()
 ### Database GUI
 
 **Option 1: pgAdmin** (included in docker-compose)
+
 ```bash
 docker-compose --profile dev-tools up -d
 # Open http://localhost:5050
@@ -164,6 +170,7 @@ docker-compose --profile dev-tools up -d
 ```
 
 **Option 2: psql**
+
 ```bash
 psql -d lugar
 
@@ -225,6 +232,7 @@ pytest -m integration
 ### Enable Debug Logging
 
 Edit `.env`:
+
 ```bash
 LOG_LEVEL=DEBUG
 ```
@@ -390,6 +398,7 @@ Most changes to `.py` files will be automatically reloaded when running with `--
 ### Configuration Files
 
 Changes to `config/*.json` require restart:
+
 ```bash
 # Stop (Ctrl+C)
 # Start again
@@ -399,6 +408,7 @@ python -m src.scheduler
 ### Database Schema
 
 Requires migration:
+
 ```bash
 alembic revision --autogenerate -m "description"
 alembic upgrade head

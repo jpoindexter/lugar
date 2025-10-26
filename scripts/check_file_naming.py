@@ -12,7 +12,7 @@ PEP 8 / Project standards:
 import re
 import sys
 from pathlib import Path
-from typing import List, Tuple
+
 
 # Allowed exceptions (special files that can have non-standard names)
 ALLOWED_EXCEPTIONS = {
@@ -36,7 +36,7 @@ def is_valid_filename(filename: str) -> bool:
     return bool(VALID_PATTERN.match(filename))
 
 
-def check_filename(filepath: Path) -> Tuple[bool, str]:
+def check_filename(filepath: Path) -> tuple[bool, str]:
     """
     Check if a file has valid naming.
 
@@ -72,7 +72,7 @@ def main() -> int:
     """Check all provided files and return exit code."""
     if len(sys.argv) < 2:
         # No files provided, check all Python files
-        root = Path(".")
+        root = Path()
         python_files = list(root.rglob("*.py"))
 
         # Exclude patterns
@@ -97,7 +97,7 @@ def main() -> int:
     else:
         filepaths = sys.argv[1:]
 
-    failures: List[Tuple[str, str]] = []
+    failures: list[tuple[str, str]] = []
 
     for filepath_str in filepaths:
         filepath = Path(filepath_str)

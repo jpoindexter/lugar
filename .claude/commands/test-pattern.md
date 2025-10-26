@@ -1,6 +1,7 @@
 Run tests: $ARGUMENTS
 
 Parse the test scope:
+
 - "scrapers" → tests/test_scrapers.py and tests/test_*_scraper.py
 - "ai" → tests/test_ai.py, tests/test_filter.py, tests/test_analyzer.py
 - "telegram" → tests/test_telegram.py
@@ -12,6 +13,7 @@ Parse the test scope:
 Steps:
 
 1. **Determine pytest command**:
+
    ```bash
    # For specific patterns:
    pytest tests/test_scrapers.py -v
@@ -27,6 +29,7 @@ Steps:
    ```
 
 2. **Run in Docker if available**:
+
    ```bash
    docker-compose exec scraper-worker pytest <args>
    ```

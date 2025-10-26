@@ -1,12 +1,14 @@
 Safely clean up a completed worktree and its associated branches.
 
 Parse $ARGUMENTS:
+
 - Worktree name (required)
 - `--force` flag (optional) - Delete even if not merged to main
 
 Steps:
 
 1. **Validate worktree exists**:
+
    ```bash
    if [[ ! -d ".trees/$WORKTREE_NAME" ]]; then
      echo "Error: Worktree '$WORKTREE_NAME' not found"
@@ -20,6 +22,7 @@ Steps:
    ```
 
 2. **Check if feature is merged to main**:
+
    ```bash
    echo "╔═══════════════════════════════════════════════════════════════╗"
    echo "║          WORKTREE CLEANUP: $WORKTREE_NAME                     ║"
@@ -59,6 +62,7 @@ Steps:
    ```
 
 3. **Stash uncommitted changes** (backup):
+
    ```bash
    cd .trees/$WORKTREE_NAME
 
@@ -80,6 +84,7 @@ Steps:
    ```
 
 4. **Remove worktree directory**:
+
    ```bash
    echo ""
    echo "Removing worktree directory..."
@@ -96,6 +101,7 @@ Steps:
    ```
 
 5. **Delete local feature branch**:
+
    ```bash
    echo ""
    echo "Deleting local branch..."
@@ -114,6 +120,7 @@ Steps:
    ```
 
 6. **Prompt to delete remote branch**:
+
    ```bash
    echo ""
    echo "Delete remote branch on origin? (y/N)"
@@ -135,6 +142,7 @@ Steps:
    ```
 
 7. **Prune worktree references**:
+
    ```bash
    echo ""
    echo "Pruning worktree references..."
@@ -145,6 +153,7 @@ Steps:
    ```
 
 8. **Display cleanup summary**:
+
    ```bash
    echo ""
    echo "╔═══════════════════════════════════════════════════════════════╗"
@@ -171,16 +180,19 @@ Steps:
    ```
 
 **Examples:**
+
 - `/clean-worktree scrapers` → Clean up scrapers worktree (only if merged)
 - `/clean-worktree notifications --force` → Force delete even if not merged
 
 **When to use:**
+
 - After feature is merged to main
 - Abandoning a feature (with --force)
 - Cleaning up old experimental branches
 - Freeing up disk space
 
 **Safety features:**
+
 - Checks if merged to main before deleting
 - Stashes uncommitted changes (backup)
 - Requires --force for unmerged branches
@@ -188,11 +200,13 @@ Steps:
 - Shows recovery instructions if needed
 
 **What gets deleted:**
+
 1. Worktree directory (.trees/[name])
 2. Local feature branch (feature/[name])
 3. Optional: Remote branch (origin/feature/[name])
 
 **What gets preserved:**
+
 - Uncommitted changes (stashed with recovery instructions)
 - Merged commits (already in main)
 
