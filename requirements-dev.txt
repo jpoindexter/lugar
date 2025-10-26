@@ -1,0 +1,7 @@
+# Development-only dependencies
+# Install with: pip install -r requirements-dev.txt
+
+-r requirements.txt
+
+# Additional development tools
+# (All dev tools already in requirements.txt for MVP simplicity)
