@@ -45,6 +45,9 @@ factory-boy==3.3.0
 fake-useragent==1.4.0
 Faker==22.0.0
 fastapi==0.109.0
+geopy==2.4.1
+osrm-py==1.1.0
+overpass==0.7
 filelock==3.20.0
 flake8==7.0.0
 Flask==3.0.3

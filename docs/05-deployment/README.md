@@ -310,3 +310,25 @@ Backup these files:
 - [Railway Deployment](./02-railway.md)
 - [Render Deployment](./03-render.md)
 - [Environment Variables](./04-environment-variables.md)
+
+## Additional Deployment Options
+
+### Homebrew Deployment (macOS/Linux)
+
+For deploying without Docker, see [Homebrew Deployment Guide](02-homebrew-deployment.md).
+
+**Key features**:
+- PostgreSQL 15 + Redis via Homebrew
+- LM Studio for local AI
+- systemd/launchd service management
+- Perfect for single-server setups
+
+### Environment Variables
+
+Complete reference: [Environment Variables](04-environment-variables.md)
+
+**Critical variables**:
+- `AI_PROVIDER=lm_studio` - Use local AI (FREE)
+- `AI_FALLBACK_PROVIDER=anthropic` - Cloud fallback
+- `DATABASE_URL` - PostgreSQL connection
+- `TELEGRAM_BOT_TOKEN` + `TELEGRAM_CHAT_ID`

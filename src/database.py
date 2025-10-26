@@ -68,6 +68,7 @@ class Listing(Base):
     postal_code = Column(String(20), nullable=True)
     latitude = Column(Float, nullable=True)
     longitude = Column(Float, nullable=True)
+    geo_provider = Column(String(20), nullable=True, index=True)  # 'radar' or 'osm'
 
     # Pricing
     price = Column(Integer, nullable=False, index=True)  # Monthly rent in EUR
@@ -144,6 +145,7 @@ class Listing(Base):
             "postal_code": self.postal_code,
             "latitude": self.latitude,
             "longitude": self.longitude,
+            "geo_provider": self.geo_provider,
             "price": self.price,
             "deposit": self.deposit,
             "agency_fee": self.agency_fee,

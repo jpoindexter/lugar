@@ -8,8 +8,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ### Current Status
 
-✅ **Complete**: Documentation (33 files), Docker setup, dependency management, pre-commit hooks (optimized), configuration system, test infrastructure
-🔴 **Not Implemented**: All runtime Python code in src/ (only empty `__init__.py` stubs exist)
+✅ **Complete**: Documentation, Docker setup, dependency management, pre-commit hooks (optimized), configuration system, test infrastructure, scrapers (Idealista, Fotocasa, Habitaclia), geolocation services (Radar + OSM)
+🟡 **In Progress**: AI agents, Telegram bot integration
 
 ### What Lugar Does
 
@@ -37,11 +37,17 @@ Personal tool for apartment hunting in Barcelona. Built for instant Telegram not
 - OpenAI GPT 1.12.0 (optional fallback)
 
 **Scraping:**
-- httpx 0.26.0 (async HTTP client, replaces requests)
+- curl-cffi 0.7.0 (TLS fingerprint spoofing for anti-bot bypass)
 - BeautifulSoup4 4.12.3 + lxml 5.1.0 (HTML parsing)
 - Playwright 1.42.0 (for JavaScript-rendered sites)
 - fake-useragent 1.4.0 (user agent rotation)
-- aiolimiter 1.1.0 (async rate limiting - NEW)
+- aiolimiter 1.1.0 (async rate limiting)
+
+**Geolocation:**
+- Radar Maps API (primary - 100K free/month)
+- geopy 2.4.1 + Nominatim (OSM geocoding fallback)
+- overpass 0.7 (OSM place search)
+- osrm-py 1.1.0 (OSM routing)
 
 **Notifications:**
 - python-telegram-bot 20.8 (long-polling)
@@ -151,9 +157,9 @@ See `Makefile` for full list of 40+ commands.
 
 ## Architecture Overview
 
-### Multi-Service Design
+### Multi-Service Design with Dual-Provider Geolocation
 
-Lugar runs as **3 independent services** that communicate via PostgreSQL:
+Lugar runs as **3 independent services** that communicate via PostgreSQL, with geolocation provided by a dual-provider system:
 
 ```
 ┌─────────────────────────────────────────────────────────┐
@@ -201,9 +207,51 @@ Every 15 minutes:
 4. Telegram bot sends rich message to group chat
 ```
 
+### Geolocation Provider System
+
+**Dual-Provider Strategy (implemented):**
+```python
+from src.geo import geocode, search_nearby_places, calculate_distance
+
+# Automatic failover: Radar → OSM
+result = await geocode("Carrer de Valencia 123, Barcelona")
+# Returns: {"latitude": 41.3851, "longitude": 2.1734, "provider": "radar"}
+
+# Find nearby metro stations
+places = await search_nearby_places(41.3851, 2.1734, radius=500, categories=["public-transit"])
+
+# Calculate walking distance
+distance = await calculate_distance(origin_lat, origin_lon, dest_lat, dest_lon, mode="foot")
+```
+
+**Failover triggers:**
+1. Provider API failure
+2. Radar quota exceeded (95K/100K)
+3. Rate limiting detected
+4. Circuit breaker open (5 failures → 1hr timeout)
+
+**Architecture:**
+```
+Unified Provider (src/geo/geo_provider.py)
+    ├─→ Radar Client (src/geo/radar_client.py) - Primary
+    │   └─→ https://api.radar.io/v1
+    └─→ OSM Client (src/geo/osm_client.py) - Fallback
+        ├─→ Nominatim (geocoding)
+        ├─→ Overpass (place search)
+        └─→ OSRM (routing)
+```
+
+**Database tracking:**
+- `listings.geo_provider` column tracks which provider geocoded each listing
+- Enables quality comparison and usage analytics
+
+**MCP Servers (for development):**
+- `mcp-servers/radar/` - Radar Maps MCP server (requires API key)
+- `mcp-servers/openstreetmap/` - OSM MCP server (no API key needed)
+
 ### Key Abstractions
 
-**BaseScraper Pattern (to be implemented):**
+**BaseScraper Pattern (implemented):**
 ```python
 from abc import ABC, abstractmethod
 
@@ -221,11 +269,10 @@ class BaseScraper(ABC):
         """Parse HTML to Listing objects."""
 ```
 
-**Database Models (to be in src/database.py):**
-- `Listing` - Apartment data (price, size, location, features, ai_score, created_at)
+**Database Models (implemented in src/database.py):**
+- `Listing` - Apartment data (price, size, location, features, ai_score, geo_provider, created_at)
 - `ScrapingRun` - Job history (source, timestamp, listings_found, errors)
-- `UserPreference` - Search criteria (future: multi-user)
-- `Favorite` - User-marked favorites
+- `Notification` - Telegram notification tracking
 
 **AI Agents (to be implemented):**
 - `FilterAgent` - Score listings 0-100 based on criteria
@@ -248,17 +295,25 @@ TELEGRAM_BOT_TOKEN=123456789:ABCdefGHIjklMNOpqrsTUVwxyz
 TELEGRAM_CHAT_ID=-1001234567890
 
 # AI
-ANTHROPIC_API_KEY=sk-ant-api03-...
-AI_MODEL=claude-3-haiku-20240307  # haiku (cheapest) | sonnet | opus
-AI_MATCH_THRESHOLD=70             # 0-100 score threshold for notifications
+AI_PROVIDER=lm_studio              # lm_studio (local) | anthropic | openai
+ANTHROPIC_API_KEY=sk-ant-api03-... # Fallback provider
+AI_MODEL=claude-3-haiku-20240307   # haiku (cheapest) | sonnet | opus
+AI_MATCH_THRESHOLD=70              # 0-100 score threshold for notifications
+
+# Geolocation
+GEO_PROVIDER=radar                 # radar (primary) | osm | auto
+GEO_FALLBACK_ENABLED=true          # Auto-failover to backup provider
+RADAR_SECRET_KEY=prj_test_sk_...   # Radar API key (100K free/month)
+GEO_RADAR_QUOTA_LIMIT=95000        # Switch to OSM at 95K/100K
+OSM_USER_AGENT=Lugar/1.0 (email)   # Required by OSM usage policy
 
 # Scraper
-SCRAPE_INTERVAL_MINUTES=15        # How often to scrape
-SCRAPE_PAGES_PER_SOURCE=3         # Pagination limit
-SCRAPE_DELAY_SECONDS=2            # Polite rate limiting
+SCRAPE_INTERVAL_MINUTES=15         # How often to scrape
+SCRAPE_PAGES_PER_SOURCE=3          # Pagination limit
+SCRAPE_DELAY_SECONDS=2             # Polite rate limiting
 ```
 
-See `.env.example` for 150+ lines of configuration options.
+See `.env.example` for complete configuration options.
 
 ### config/preferences.json
 
@@ -701,35 +756,36 @@ async def save_listing(self, listing: Listing):
 ### Current Implementation Status
 
 **✅ Complete:**
-- All documentation (33 markdown files)
+- All documentation (40+ markdown files)
 - Configuration system (.env, JSON configs)
 - Docker multi-service architecture
-- Dependency management (65+ packages)
+- Dependency management (70+ packages)
 - Pre-commit hooks (optimized 2-tier system)
 - Testing infrastructure (fixtures, markers, mocks)
-- Database migration framework (Alembic)
+- Database models and migrations (Alembic)
 - Development tooling (Makefile, scripts)
+- **Scrapers** (src/scrapers/) - Idealista, Fotocasa, Habitaclia
+- **Geolocation** (src/geo/) - Radar + OSM dual-provider with failover
+- **MCP Servers** - Radar and OpenStreetMap for development
 
-**🔴 Not Implemented (waiting for first implementation):**
-- All Python source code in src/ (only `__init__.py` stubs)
-- Database models (src/database.py)
-- Scrapers (src/scrapers/)
-- AI agents (src/ai/)
-- Telegram bot (src/telegram/)
-- Database migrations (migrations/versions/)
+**🟡 In Progress:**
+- AI agents (src/ai/) - FilterAgent partially implemented
+- Telegram bot (src/telegram/) - Bot framework ready
 
 ### Key Design Decisions
 
 1. **Multi-service architecture** - Three independent services (scraper, bot, API) communicate via PostgreSQL
 2. **Async-first** - httpx (not requests), async SQLAlchemy, aiolimiter for rate limiting
 3. **Database-centric** - PostgreSQL as single source of truth (no in-memory state)
-4. **AI cost optimization** - Claude Haiku (~$0.0005/listing) with optional Sonnet upgrade
-5. **Rate limiting** - Polite scraping with aiolimiter (20 req/min Idealista, 15 req/min Fotocasa)
-6. **Notification threshold** - Configurable score (default 70/100)
-7. **Testing with SQLite** - In-memory for speed, PostgreSQL for production
-8. **Docker for development** - Multi-stage Dockerfile with profiles
-9. **Pre-commit hooks split** - Fast checks on commit (<2s), slow checks on push (~8s)
-10. **Configuration over convention** - JSON configs for scrapers/preferences, not hardcoded
+4. **Dual-provider geolocation** - Radar (primary) + OSM (fallback) with automatic failover and circuit breaker
+5. **AI cost optimization** - LM Studio local models (free) with Claude Haiku fallback (~$0.0005/listing)
+6. **Anti-bot protection** - curl-cffi for TLS fingerprint spoofing (bypasses DataDome, Cloudflare)
+7. **Rate limiting** - Polite scraping with delays + aiolimiter (respects 1 req/sec OSM limit)
+8. **Notification threshold** - Configurable score (default 70/100)
+9. **Testing with SQLite** - In-memory for speed, PostgreSQL for production
+10. **Docker for development** - Multi-stage Dockerfile with profiles
+11. **Pre-commit hooks split** - Fast checks on commit (<2s), slow checks on push (~8s)
+12. **Configuration over convention** - JSON configs for scrapers/preferences, Pydantic for validation
 
 ### Ethical Scraping
 
@@ -758,6 +814,45 @@ async def save_listing(self, listing: Listing):
 
 ---
 
-**Last Updated:** 2025-01-26
-**Current Phase:** Infrastructure Complete, Core Implementation Starting
+**Last Updated:** 2025-10-26
+**Current Phase:** Core Implementation (Scrapers + Geolocation Complete)
 **Pre-commit Performance:** Optimized to ~2.3s (5x faster than before)
+
+## Documentation Index (2025-10-26)
+
+### Geolocation Guide (NEW)
+- **[Geolocation Providers](docs/04-development/22-geo-providers.md)** - Complete guide to Radar + OSM dual-provider system with failover
+
+## Documentation Index
+
+### Infrastructure Guides
+- [Infrastructure Overview](docs/04-development/09-infrastructure-overview.md)
+- [Database Operations](docs/04-development/10-database-operations.md)
+- [Structured Logging](docs/04-development/11-structured-logging.md)
+- [Error Tracking (Sentry)](docs/04-development/19-error-tracking-sentry.md)
+- [Prometheus Metrics](docs/04-development/20-prometheus-metrics.md)
+- [Background Jobs](docs/04-development/21-background-jobs.md)
+
+### Scraping Guides
+- [curl-cffi Guide](docs/04-development/12-curl-cffi-guide.md)
+- [Anti-Bot Systems](docs/04-development/13-anti-bot-systems.md)
+- [Scraper Best Practices](docs/04-development/14-scraper-best-practices.md)
+
+### AI Guides
+- [AI Client Guide](docs/04-development/15-ai-client-guide.md)
+- [AI Cost Tracking](docs/04-development/16-ai-cost-tracking.md)
+- [AI Error Handling](docs/04-development/17-ai-error-handling.md)
+
+### Setup Guides
+- [Homebrew Setup (macOS)](docs/01-getting-started/02a-homebrew-setup.md)
+- [Homebrew Deployment](docs/05-deployment/02-homebrew-deployment.md)
+- [Environment Configuration](docs/04-development/18-environment-configuration.md)
+- [Environment Variables Reference](docs/05-deployment/04-environment-variables.md)
+
+### API Reference
+- [REST API Reference](docs/06-api-reference/01-rest-api.md)
+- [AI Client API](docs/06-api-reference/02-ai-client-api.md)
+- [Database Models Reference](docs/06-api-reference/03-database-models.md)
+- [Configuration Reference](docs/06-api-reference/04-configuration-reference.md)
+- [Metrics API](docs/06-api-reference/05-metrics.md)
+- [Code API](docs/06-api-reference/06-code-api.md)
