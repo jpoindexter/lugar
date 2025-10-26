@@ -19,6 +19,7 @@ from src.database import Listing, get_db_session, health_check
 from src.logging_config import get_logger
 from src.sentry_config import init_sentry
 
+
 logger = get_logger(__name__)
 
 
@@ -118,7 +119,7 @@ async def list_listings(
         List of listings
     """
     try:
-        with next(get_db_session()) as session:
+        with get_db_session() as session:
             query = session.query(Listing)
 
             # Apply filters
@@ -163,7 +164,7 @@ async def get_listing(listing_id: int):
         Listing details
     """
     try:
-        with next(get_db_session()) as session:
+        with get_db_session() as session:
             listing = session.query(Listing).filter(Listing.id == listing_id).first()
 
             if not listing:
@@ -187,7 +188,7 @@ async def stats():
         Statistics summary
     """
     try:
-        with next(get_db_session()) as session:
+        with get_db_session() as session:
             total = session.query(Listing).count()
             active = session.query(Listing).filter(Listing.is_active == True).count()
             favorited = session.query(Listing).filter(Listing.is_favorited == True).count()

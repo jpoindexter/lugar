@@ -10,6 +10,8 @@ Models:
     - Notification: Telegram notification tracking
 """
 
+import contextlib
+from collections.abc import Generator
 from datetime import datetime
 
 from sqlalchemy import (
@@ -26,7 +28,7 @@ from sqlalchemy import (
 )
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.ext.declarative import declarative_base
-from sqlalchemy.orm import relationship, sessionmaker
+from sqlalchemy.orm import Session, relationship, sessionmaker
 from sqlalchemy.pool import NullPool, QueuePool
 
 from src.config import settings
@@ -344,16 +346,17 @@ _engine = None
 _SessionFactory = None
 
 
-def get_db_session():
+@contextlib.contextmanager
+def get_db_session() -> Generator[Session, None, None]:
     """
-    Get database session (context manager compatible).
+    Get database session (context manager).
 
     Usage:
         with get_db_session() as session:
             listings = session.query(Listing).filter_by(is_active=True).all()
 
     Returns:
-        SQLAlchemy Session
+        Generator[Session, None, None]: SQLAlchemy Session
     """
     global _engine, _SessionFactory
 
