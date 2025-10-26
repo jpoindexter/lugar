@@ -1,0 +1,15 @@
+# Gitleaks configuration for Lugar
+
+title = "gitleaks config for lugar"
+
+# Allowlist for test API keys in documentation
+[allowlist]
+description = "Allow test API keys in documentation"
+regexes = [
+  '''YOUR_RADAR_SECRET_KEY''',
+  '''YOUR_FIRECRAWL_API_KEY''',
+]
+paths = [
+  '''docs/04-development/07-mcp-setup\.md''',
+  '''mcp-servers/.*/README\.md''',
+]
