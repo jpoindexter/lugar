@@ -24,10 +24,14 @@ help:
 	@echo "  make test-cov         Run tests with coverage report"
 	@echo "  make test-watch       Run tests in watch mode"
 	@echo ""
-	@echo "Code Quality:"
-	@echo "  make lint             Run all linters (flake8, mypy, etc)"
-	@echo "  make format           Format code with black + isort"
+	@echo "Code Quality (Modern Stack - Ruff):"
+	@echo "  make lint             Run Ruff linter"
+	@echo "  make format           Format code with Ruff"
 	@echo "  make type-check       Run mypy type checking"
+	@echo "  make dead-code        Find unused code with Vulture"
+	@echo "  make docstring-coverage Check docstring coverage"
+	@echo "  make security         Run security checks (Ruff)"
+	@echo "  make quality          Run ALL quality checks"
 	@echo "  make pre-commit       Run pre-commit hooks"
 	@echo ""
 	@echo "Docker:"
@@ -90,17 +94,40 @@ test-scraper:
 # Code Quality
 # ============================================================================
 
+# Modern stack with Ruff (recommended)
 format:
+	$(BIN)/ruff check src/ tests/ scripts/ --fix
+	$(BIN)/ruff format src/ tests/ scripts/
+
+lint:
+	$(BIN)/ruff check src/ tests/ scripts/
+
+# Legacy tools (kept for compatibility)
+format-legacy:
 	$(BIN)/black src/ tests/ --line-length=100
 	$(BIN)/isort src/ tests/ --profile black --line-length=100
 
-lint:
+lint-legacy:
 	$(BIN)/flake8 src/ tests/
 	$(BIN)/black src/ tests/ --check --line-length=100
 	$(BIN)/isort src/ tests/ --check --profile black --line-length=100
 
+# Additional code quality checks
 type-check:
 	$(BIN)/mypy src/ --python-version=3.11
+
+dead-code:
+	$(BIN)/vulture src/
+
+docstring-coverage:
+	$(BIN)/interrogate src/
+
+security:
+	$(BIN)/ruff check src/ --select=S
+
+# Run all quality checks
+quality: lint type-check dead-code docstring-coverage
+	@echo "✓ All quality checks passed"
 
 pre-commit:
 	$(BIN)/pre-commit run --all-files

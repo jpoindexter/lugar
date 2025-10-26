@@ -159,25 +159,61 @@ See full list in `docs/04-development/06-parallel-development.md`.
 
 ### PR Checklist
 
-- [ ] Code follows style guidelines (black, flake8, mypy)
+- [ ] Code follows style guidelines (Ruff, MyPy)
 - [ ] Tests added/updated and passing
-- [ ] Documentation updated
+- [ ] Documentation updated (docstrings, README, etc.)
 - [ ] Commit messages follow conventional commits
 - [ ] No merge conflicts
 - [ ] CI/CD checks pass
+- [ ] All files ≤300 lines
+- [ ] Docstring coverage ≥80%
+- [ ] No secrets/API keys committed
 
 ## Coding Standards
 
-### Python Style
+### Python Style (Modern Stack - 2025)
 
-- **Formatter**: Black (line length 100)
-- **Linter**: Flake8
-- **Type checker**: MyPy
-- **Import sorting**: isort (black profile)
+**Primary Tools**:
+- **Formatter & Linter**: Ruff (replaces Black, Flake8, isort, pyupgrade, Bandit)
+- **Type checker**: MyPy (strict mode)
+- **Dead code detection**: Vulture
+- **Docstring coverage**: Interrogate
+- **Secrets detection**: GitLeaks (pre-commit)
 
-**Run all**:
+**Run all quality checks**:
 ```bash
-make format lint type-check
+make quality  # Runs lint, type-check, dead-code, docstring-coverage
+```
+
+**Individual commands**:
+```bash
+make format           # Format with Ruff
+make lint             # Lint with Ruff
+make type-check       # Type check with MyPy
+make dead-code        # Find unused code
+make docstring-coverage  # Check docstring coverage
+make security         # Run security checks
+```
+
+### Automated Quality Gates
+
+**Pre-commit hooks** run automatically on `git commit`:
+- File size limits (300 lines max)
+- Naming conventions (snake_case)
+- File organization (correct directories)
+- Code formatting (Ruff)
+- Import sorting (Ruff)
+- Type checking (MyPy)
+- Docstring style (pydocstyle)
+- Security scanning (GitLeaks, Ruff)
+- Dead code detection (Vulture)
+- YAML/JSON/Markdown linting
+
+**Performance**: ~10-15 seconds per commit
+
+**To skip hooks** (not recommended):
+```bash
+git commit --no-verify  # Use sparingly!
 ```
 
 ### Code Principles
