@@ -238,7 +238,7 @@ class Settings(BaseSettings):
     @classmethod
     def validate_ai_provider(cls, v: str) -> str:
         """Validate AI provider is supported."""
-        allowed = {"anthropic", "openai"}
+        allowed = {"lm_studio", "anthropic", "openai"}
         v = v.lower()
         if v not in allowed:
             raise ValueError(f"AI_PROVIDER must be one of {allowed}")
