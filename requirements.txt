@@ -53,11 +53,15 @@ factory-boy==3.3.0               # NEW: Test data factories
 faker==22.0.0                    # NEW: Fake data generation
 
 # Development Tools
-black==24.1.1
-flake8==7.0.0
+ruff==0.8.4                      # Modern linter & formatter (replaces black, flake8, isort)
+black==24.1.1                    # Legacy formatter (kept for compatibility)
+flake8==7.0.0                    # Legacy linter (kept for compatibility)
 mypy==1.8.0
 ipython==8.20.0
-pre-commit==3.6.0                # NEW: Git hooks framework
+pre-commit==3.6.0                # Git hooks framework
+vulture==2.13                    # Dead code detection
+interrogate==1.7.0               # Docstring coverage
+pydocstyle==6.3.0                # Docstring style checking
 
 # Type Stubs
 types-pytz==2024.1.0.20240203              # NEW: Type hints for pytz

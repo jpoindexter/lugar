@@ -1,10 +1,12 @@
-# Pre-commit hooks for Lugar
-# Install: pre-commit install
+# Pre-commit hooks for Lugar (Enhanced with Ruff Stack)
+# Install: pre-commit install && pre-commit install --hook-type pre-push
 # Run manually: pre-commit run --all-files
 # Update hooks: pre-commit autoupdate
 
 repos:
-  # General file checks
+  # ============================================================================
+  # General File Checks
+  # ============================================================================
   - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: v4.5.0
     hooks:
@@ -26,36 +28,24 @@ repos:
       - id: debug-statements
       - id: detect-private-key
 
-  # Python code formatting with Black
-  - repo: https://github.com/psf/black
-    rev: 24.1.1
+  # ============================================================================
+  # Ruff - Modern Python Linting & Formatting (Replaces Black, Flake8, isort, etc.)
+  # ============================================================================
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.8.4
     hooks:
-      - id: black
-        language_version: python3.11
-        args: [--line-length=100]
+      # Linting with auto-fix
+      - id: ruff
+        args: [--fix, --exit-non-zero-on-fix]
+        types_or: [python, pyi]
 
-  # Import sorting with isort
-  - repo: https://github.com/PyCQA/isort
-    rev: 5.13.2
-    hooks:
-      - id: isort
-        args: [--profile=black, --line-length=100]
+      # Formatting (replaces Black)
+      - id: ruff-format
+        types_or: [python, pyi]
 
-  # Linting with flake8
-  - repo: https://github.com/PyCQA/flake8
-    rev: 7.0.0
-    hooks:
-      - id: flake8
-        args:
-          - --max-line-length=100
-          - --extend-ignore=E203,E266,E501,W503
-          - --max-complexity=10
-        additional_dependencies:
-          - flake8-docstrings
-          - flake8-bugbear
-          - flake8-comprehensions
-
-  # Type checking with mypy
+  # ============================================================================
+  # Type Checking
+  # ============================================================================
   - repo: https://github.com/pre-commit/mirrors-mypy
     rev: v1.8.0
     hooks:
@@ -63,61 +53,175 @@ repos:
         additional_dependencies:
           - types-pytz
           - types-python-dateutil
+          - sqlalchemy[mypy]
         args:
           - --python-version=3.11
           - --ignore-missing-imports
           - --disallow-untyped-defs
           - --check-untyped-defs
+          - --warn-unused-ignores
         exclude: ^(tests/|migrations/)
 
-  # Security checks with bandit
-  - repo: https://github.com/PyCQA/bandit
-    rev: 1.7.6
+  # ============================================================================
+  # Documentation Quality
+  # ============================================================================
+  - repo: https://github.com/PyCQA/pydocstyle
+    rev: 6.3.0
     hooks:
-      - id: bandit
-        args: [-c, pyproject.toml]
-        additional_dependencies: ["bandit[toml]"]
-        exclude: ^tests/
+      - id: pydocstyle
+        args:
+          - --convention=google
+          - --add-ignore=D100,D104  # Ignore module/package docstrings
+        exclude: ^(tests/|migrations/)
 
-  # Dockerfile linting
+  - repo: https://github.com/econchick/interrogate
+    rev: 1.7.0
+    hooks:
+      - id: interrogate
+        args:
+          - --fail-under=80
+          - --verbose
+          - --ignore-init-method
+          - --ignore-module
+          - --ignore-nested-functions
+          - --ignore-private
+          - --ignore-magic
+        exclude: ^(tests/|migrations/)
+        pass_filenames: false
+
+  # ============================================================================
+  # Security - Secrets Detection
+  # ============================================================================
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.22.1
+    hooks:
+      - id: gitleaks
+
+  # ============================================================================
+  # Dead Code Detection
+  # ============================================================================
+  - repo: https://github.com/jendrikseipp/vulture
+    rev: v2.13
+    hooks:
+      - id: vulture
+        args:
+          - --min-confidence=100  # Only guaranteed dead code
+          - --exclude=tests/,migrations/
+
+  # ============================================================================
+  # Configuration Validation
+  # ============================================================================
+  - repo: https://github.com/python-jsonschema/check-jsonschema
+    rev: 0.34.0
+    hooks:
+      - id: check-github-workflows
+        args: [--verbose]
+
+      - id: check-jsonschema
+        name: Validate preferences.json
+        files: ^config/preferences\.json$
+        args: [--schemafile, schemas/preferences.schema.json]
+        # Will be skipped if schema doesn't exist
+
+      - id: check-jsonschema
+        name: Validate scrapers.json
+        files: ^config/scrapers\.json$
+        args: [--schemafile, schemas/scrapers.schema.json]
+        # Will be skipped if schema doesn't exist
+
+  # ============================================================================
+  # Dockerfile Linting
+  # ============================================================================
   - repo: https://github.com/hadolint/hadolint
     rev: v2.12.0
     hooks:
       - id: hadolint-docker
         args: [--ignore, DL3008, --ignore, DL3013]
 
-  # YAML linting
+  # ============================================================================
+  # YAML Linting
+  # ============================================================================
   - repo: https://github.com/adrienverge/yamllint
     rev: v1.35.1
     hooks:
       - id: yamllint
         args: [-c=.yamllint.yaml]
 
-  # Markdown linting
+  # ============================================================================
+  # Markdown Linting
+  # ============================================================================
   - repo: https://github.com/igorshubovych/markdownlint-cli
     rev: v0.39.0
     hooks:
       - id: markdownlint
         args: [--fix, --ignore, node_modules, --ignore, .venv]
 
-  # Check for Python syntax errors
-  - repo: https://github.com/pre-commit/pygrep-hooks
-    rev: v1.10.0
+  # ============================================================================
+  # Custom Hooks - File Organization & Standards
+  # ============================================================================
+  - repo: local
     hooks:
-      - id: python-check-blanket-noqa
-      - id: python-check-blanket-type-ignore
-      - id: python-no-eval
-      - id: python-no-log-warn
-      - id: python-use-type-annotations
+      # File size limit enforcement (300 lines max)
+      - id: check-file-size
+        name: Check file size limits (300 lines)
+        entry: python scripts/check_file_size.py
+        language: system
+        types: [python]
+        exclude: ^(tests/conftest\.py|migrations/)
 
-  # Upgrade Python syntax to modern versions
-  - repo: https://github.com/asottile/pyupgrade
-    rev: v3.15.0
+      # File organization validation
+      - id: check-file-organization
+        name: Check file organization
+        entry: python scripts/check_file_organization.py
+        language: system
+        pass_filenames: false
+
+      # File naming conventions
+      - id: check-file-naming
+        name: Check file naming conventions
+        entry: python scripts/check_file_naming.py
+        language: system
+        types: [python]
+
+      # No code in config directory
+      - id: no-code-in-config
+        name: No Python code in config/
+        entry: Config directory should only contain JSON/YAML/TOML
+        language: fail
+        files: ^config/.*\.py$
+
+      # Test file naming convention
+      - id: test-file-naming
+        name: Test files must start with test_
+        entry: Test files must match pattern test_*.py
+        language: fail
+        files: ^tests/(?!conftest\.py$)(?!__init__\.py$)(?!test_).*\.py$
+
+  # ============================================================================
+  # Pre-Push Hooks (Slower Checks)
+  # ============================================================================
+  - repo: local
     hooks:
-      - id: pyupgrade
-        args: [--py311-plus]
+      # Alembic migration check
+      - id: alembic-check
+        name: Check for pending migrations
+        entry: alembic check
+        language: system
+        pass_filenames: false
+        stages: [pre-push]
+        # Requires database connection
 
+      # Multiple migration heads check
+      - id: alembic-heads
+        name: Check for multiple migration heads
+        entry: bash -c 'test $(alembic heads 2>/dev/null | wc -l) -le 1'
+        language: system
+        pass_filenames: false
+        stages: [pre-push]
+
+# ============================================================================
 # Configuration
+# ============================================================================
 default_language_version:
   python: python3.11
 
@@ -136,8 +240,14 @@ exclude: |
       dist/|
       migrations/versions/|
       htmlcov/|
-      \.pytest_cache/
+      \.pytest_cache/|
+      \.pre-commit-config\.yaml\.backup
   )
 
 # Global settings
 fail_fast: false
+
+# CI Configuration
+ci:
+  autofix_commit_msg: '🎨 style: auto-format from pre-commit hooks'
+  autoupdate_commit_msg: '⬆️ chore: update pre-commit hooks'
