@@ -91,7 +91,76 @@ lugar/
 
 ## Development Commands
 
-### Docker Development (Recommended)
+### Quick Start with Makefile
+
+```bash
+# One-time setup (installs deps, pre-commit, playwright)
+make dev-install
+
+# Start development environment
+make docker-up        # Start PostgreSQL + services
+make migrate          # Run database migrations
+make test             # Verify everything works
+
+# Daily workflow
+make format           # Format code with black + isort
+make lint             # Run flake8 linting
+make type-check       # Run mypy type checking
+make test-cov         # Run tests with coverage report
+make ci               # Run all quality checks (format, lint, type-check, test)
+
+# Docker operations
+make docker-up        # Start all services
+make docker-down      # Stop services (keep data)
+make docker-rebuild   # Rebuild and restart
+make docker-logs      # View logs
+make docker-clean     # Remove containers and volumes
+
+# Database operations
+make migrate                           # Apply migrations
+make migrate-create msg="description"  # Create new migration
+make migrate-down                      # Rollback last migration
+make db-shell                          # Open psql shell
+
+# Run services (non-Docker)
+make run-api          # Start FastAPI server
+make run-bot          # Start Telegram bot
+make run-scraper      # Start scraper worker
+```
+
+See `Makefile` for all 40+ available commands.
+
+### Custom Commands (Claude Code)
+
+21 custom commands available in `.claude/commands/`:
+
+**Docker**:
+- `/dev-up` - Start all services with health checks
+- `/dev-down [--clean]` - Stop services
+- `/logs [service]` - View container logs
+- `/rebuild` - Rebuild and restart services
+
+**Workflow**:
+- `/ship` - Complete feature delivery (format→test→commit→push→PR)
+- `/quick-commit "message"` - Fast commit & push (skip PR)
+- `/test-worktree` - Run all quality checks (black, mypy, flake8, pytest)
+- `/sync-worktree` - Update worktree from main
+- `/status-all` - Show status of all worktrees
+
+**Database**:
+- `/migrate "message"` - Create new migration
+
+**Testing**:
+- `/test-pattern "pattern"` - Run tests matching pattern
+- `/test-ai` - Run AI agent tests
+
+**Scrapers**:
+- `/new-scraper <name>` - Create new scraper boilerplate
+- `/scrape-test <source>` - Test scraper manually
+
+See `docs/04-development/06-parallel-development.md` for full list.
+
+### Docker Development
 
 ```bash
 # Start all core services (postgres, telegram-bot, scraper)
@@ -103,20 +172,9 @@ docker-compose --profile api up -d
 # Run database migrations
 docker-compose --profile migrate up
 
-# Start with dev tools (PgAdmin on :5050)
-docker-compose --profile dev-tools up -d
-
 # View logs
 docker-compose logs -f                    # All services
 docker-compose logs -f telegram-bot       # Telegram bot only
-docker-compose logs -f scraper-worker     # Scraper only
-
-# Rebuild after code changes
-docker-compose up -d --build
-
-# Stop services
-docker-compose down                       # Stop, keep data
-docker-compose down -v                    # Stop, remove all data
 
 # Execute commands in running container
 docker-compose exec api python -m pytest
@@ -127,11 +185,13 @@ docker-compose exec telegram-bot python -m src.telegram.bot
 
 ```bash
 # One-time setup
+make dev-install
+# OR manually:
 python3.11 -m venv venv
 source venv/bin/activate
-pip install -r requirements.txt
-cp .env.example .env
-# Edit .env with your credentials
+pip install -e '.[dev]'
+pre-commit install
+playwright install chromium
 
 # Database setup
 createdb lugar
@@ -148,6 +208,8 @@ pytest tests/test_scrapers.py            # Specific file
 pytest -k test_price_parsing             # Specific test
 pytest --cov=src --cov-report=html       # With coverage
 pytest -v -s                             # Verbose with print output
+pytest -m unit                           # Only unit tests
+pytest -m integration                    # Only integration tests
 ```
 
 ### Database Migrations
@@ -291,20 +353,30 @@ Optional:
 
 ### Implemented (✅)
 
-- [x] Project structure and setup files
-- [x] Comprehensive documentation
+**Infrastructure (Complete)**:
+- [x] Python packaging (pyproject.toml with modern build system)
+- [x] Database migrations (Alembic configured with .env loading)
+- [x] Testing infrastructure (pytest with comprehensive fixtures)
+- [x] Quality gates (pre-commit hooks + GitHub Actions CI/CD)
+- [x] Developer tooling (VS Code configs, Makefile, EditorConfig)
+- [x] Custom commands (21 commands for workflow automation)
+- [x] Parallel development (Git worktrees setup)
+- [x] Documentation (comprehensive docs/ directory, CONTRIBUTING.md)
+- [x] MCP servers (postgres, puppeteer, google-maps documented)
+
+**Project Setup**:
+- [x] Project structure and configuration files
 - [x] Docker development environment
-- [x] Database schema design
 - [x] Configuration system (.env, JSON configs)
 
 ### In Progress (🚧)
 
+**Core Implementation** (Ready to build):
+- [ ] Database models (`src/database.py` - connect to Alembic)
 - [ ] Idealista scraper implementation
 - [ ] Fotocasa scraper implementation
 - [ ] AI Filter agent
 - [ ] Telegram bot core
-- [ ] Database migrations
-- [ ] Testing infrastructure
 
 ### Planned (📋)
 
@@ -316,17 +388,75 @@ Optional:
 
 ## Code Standards
 
-### Python Style
+### Python Style (Automated Enforcement)
 
-- Follow PEP 8
-- Use `black` for formatting
-- Type hints on all functions
-- Google-style docstrings
-- Max line length: 100
+All code is automatically formatted and checked via pre-commit hooks and CI:
 
-### Commit Messages
+- **Formatting**: Black (line-length=100, installed in `.pre-commit-config.yaml`)
+- **Linting**: Flake8 with plugins (docstrings, bugbear, comprehensions)
+- **Type Checking**: MyPy strict mode (disallow_untyped_defs=true)
+- **Import Sorting**: isort (black profile)
+- **Security**: Bandit scanning
+- **Line Length**: 100 characters max
+- **Docstrings**: Google-style required for public functions
+- **Type Hints**: Required on all function signatures
 
-Conventional commits:
+**Before committing**:
+```bash
+make format      # Auto-format with black + isort
+make lint        # Check with flake8
+make type-check  # Verify types with mypy
+make ci          # Run all checks (recommended)
+```
+
+Or use pre-commit hooks (auto-installed with `make dev-install`):
+```bash
+pre-commit run --all-files
+```
+
+### Testing (80%+ Coverage Required)
+
+**Test Organization**:
+- Use fixtures from `tests/conftest.py` (database, mocks, test data)
+- Mark tests: `@pytest.mark.unit`, `@pytest.mark.integration`, `@pytest.mark.slow`
+- Mock external APIs (AI, Telegram) using fixtures
+- Use `responses` library for HTTP mocking
+- Use `factory-boy` for test data generation
+
+**Available Fixtures** (see `tests/conftest.py`):
+- `db_session` / `async_db_session` - Database sessions
+- `mock_anthropic_response` / `mock_openai_response` - AI API responses
+- `mock_telegram_bot` / `mock_telegram_update` - Telegram mocks
+- `sample_listing_data` - Realistic listing data
+- `mock_idealista_html` / `mock_fotocasa_html` - HTML responses
+
+**Running Tests**:
+```bash
+make test              # All tests
+make test-cov          # With coverage report (htmlcov/)
+make test-unit         # Only unit tests
+make test-integration  # Only integration tests
+pytest -k "scraper"    # Tests matching pattern
+```
+
+**Coverage Enforcement**:
+- CI fails if coverage < 80%
+- View report: `htmlcov/index.html` after `make test-cov`
+- Exclude lines: `# pragma: no cover`
+
+### Commit Messages (Conventional Commits)
+
+Format: `<type>(<scope>): <subject>`
+
+**Types**:
+- `feat`: New feature
+- `fix`: Bug fix
+- `docs`: Documentation only
+- `refactor`: Code refactoring
+- `test`: Tests
+- `chore`: Maintenance
+
+**Examples**:
 ```bash
 feat(scraper): add Fotocasa scraper
 fix(ai): handle missing description gracefully
@@ -334,12 +464,7 @@ docs: update installation instructions
 test(scrapers): add integration tests
 ```
 
-### Testing
-
-- Write tests for all new features
-- Maintain >80% code coverage
-- Use pytest fixtures for common setup
-- Mock external API calls in tests
+CI enforces this via commitlint (future enhancement).
 
 ## Key Files to Read
 
@@ -358,6 +483,15 @@ test(scrapers): add integration tests
 1. `docs/04-development/03-adding-scrapers.md` - Add listing sources
 2. `docs/04-development/04-testing.md` - Testing guide
 3. `docs/04-development/05-code-standards.md` - Code style
+4. `docs/04-development/06-parallel-development.md` - Git worktrees + custom commands
+5. `docs/04-development/07-mcp-setup.md` - MCP server configuration
+
+**For infrastructure:**
+1. `pyproject.toml` - All tool configurations (black, pytest, mypy, coverage)
+2. `.pre-commit-config.yaml` - Pre-commit hook definitions
+3. `.github/workflows/` - CI/CD pipelines (tests, linting)
+4. `tests/conftest.py` - Shared test fixtures
+5. `Makefile` - Development commands
 
 ## Implementation Patterns
 
@@ -506,23 +640,74 @@ See: `docs/05-deployment/`
 
 ## Git Workflow
 
+### Standard Workflow
+
 **Branches:**
-- `main` - Stable, deployable code
+- `main` - Stable, deployable code (protected)
 - Feature branches: `feature/scraper-fotocasa`
 - Fix branches: `fix/telegram-encoding`
 
 **Before Committing:**
-1. Run tests: `pytest`
-2. Format code: `black src/ tests/`
-3. Check types: `mypy src/`
-4. Conventional commit message
+```bash
+make ci  # Runs: format, lint, type-check, test
+```
 
-**Deployment:**
-- Push to `main` triggers deployment (if CI/CD set up)
-- Manual deploy: See `docs/05-deployment/`
+Pre-commit hooks auto-run on `git commit` (installed via `make dev-install`).
+
+**Conventional commit format required**:
+```bash
+feat(scraper): add Fotocasa scraper
+```
+
+### Parallel Development with Git Worktrees
+
+For working on multiple features simultaneously without branch switching:
+
+**Create worktree**:
+```bash
+/create-worktree feature-name
+# Creates .trees/feature-name/ with branch feature/feature-name
+```
+
+**Work in worktree**:
+```bash
+cd .trees/feature-name/
+# Make changes, commit, test
+/test-worktree  # Run quality checks
+```
+
+**Sync with main**:
+```bash
+/sync-worktree  # Pull latest from main, merge
+```
+
+**Merge to main**:
+```bash
+/merge-feature  # Safe merge with checks
+```
+
+**View all worktrees**:
+```bash
+/status-all  # Table showing all worktrees status
+```
+
+See `docs/04-development/06-parallel-development.md` for complete guide.
+
+### CI/CD
+
+**GitHub Actions** run on every push/PR:
+- **tests.yml**: Matrix testing (Python 3.11, 3.12), coverage, integration tests
+- **lint.yml**: All linters (Black, Flake8, MyPy, Bandit, Markdown, YAML)
+
+**Required checks**:
+- All tests pass
+- Coverage ≥ 80%
+- No linting errors
+- No type errors
+- No security issues (Bandit)
 
 ---
 
 **Last Updated:** 2025-01-26
-**Current Phase:** MVP Development
-**Status:** Documentation Complete, Implementation Starting
+**Current Phase:** Infrastructure Complete, Core Implementation Starting
+**Status:** Ready for Feature Development
