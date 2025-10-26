@@ -1,75 +1,214 @@
-# ========================================
-# LUGAR - Python Dependencies
-# Production + Development
-# ========================================
-
-# Web Framework
-fastapi==0.109.0
-uvicorn[standard]==0.27.0
-pydantic==2.5.3
-pydantic-settings==2.1.0
-
-# Database
-sqlalchemy==2.0.25
+2captcha-python==1.3.0
+aiohappyeyeballs==2.6.1
+aiohttp==3.13.1
+aiolimiter==1.1.0
+aioquic==1.2.0
+aiosignal==1.4.0
 alembic==1.13.1
-psycopg2-binary==2.9.9
-
-# HTTP & Scraping
-httpx==0.26.0                    # Async HTTP client (replaces requests)
+annotated-types==0.7.0
+anthropic==0.71.0
+anyio==4.11.0
+APScheduler==3.10.4
+arrow==1.4.0
+asgiref==3.8.1
+asttokens==3.0.0
+attrs==25.4.0
+backoff==2.2.1
 beautifulsoup4==4.12.3
-lxml==5.1.0
-playwright==1.42.0               # Updated from 1.41.0
+black==24.1.1
+blinker==1.9.0
+boto3==1.40.59
+botocore==1.40.59
+Brotli==1.1.0
+cachetools==6.2.1
+certifi==2025.10.5
+cffi==2.0.0
+cfgv==3.4.0
+chardet==5.2.0
+charset-normalizer==3.4.4
+click==8.3.0
+cloudpickle==3.1.1
+colorama==0.4.6
+colorlog==6.8.0
+coverage==7.11.0
+coverage-badge==1.1.2
+cryptography==43.0.3
+curl_cffi==0.7.0
+decorator==5.2.1
+diff_cover==9.3.0
+diskcache==5.6.3
+distlib==0.4.0
+distro==1.9.0
+docstring_parser==0.17.0
+executing==2.2.1
+factory-boy==3.3.0
 fake-useragent==1.4.0
-aiolimiter==1.1.0                # NEW: Async rate limiting
-
-# AI
-anthropic==0.18.1
-openai==1.12.0
-
-# Telegram
-python-telegram-bot==20.8
-
-# Scheduling
-apscheduler==3.10.4
-
-# Utilities
-python-dotenv==1.0.1
-python-dateutil==2.8.2
-pytz==2024.1
-
-# Logging
-structlog==24.1.0
-python-json-logger==2.0.7        # NEW: JSON log formatting
-colorlog==6.8.0                  # NEW: Colored console logs
-
-# Testing
+Faker==22.0.0
+fastapi==0.109.0
+filelock==3.20.0
+flake8==7.0.0
+Flask==3.0.3
+freezegun==1.4.0
+frozenlist==1.8.0
+fsspec==2025.9.0
+greenlet==3.0.3
+h11==0.16.0
+h2==4.1.0
+hf-xet==1.2.0
+hiredis==3.3.0
+hpack==4.1.0
+html2text==2024.2.26
+httpcore==1.0.9
+httptools==0.7.1
+httpx==0.27.2
+huggingface-hub==0.36.0
+hyperframe==6.0.1
+identify==2.6.15
+idna==3.11
+importlib_metadata==8.7.0
+iniconfig==2.3.0
+inscriptis==2.5.0
+interrogate==1.7.0
+ipython==8.20.0
+itsdangerous==2.2.0
+jedi==0.19.2
+Jinja2==3.1.6
+jiter==0.11.1
+jmespath==1.0.1
+jsonschema==4.25.1
+jsonschema-specifications==2025.9.1
+kaitaistruct==0.10
+langfuse==2.53.4
+ldap3==2.9.1
+linkify-it-py==2.0.3
+litellm==1.58.2
+lxml==5.1.0
+Mako==1.3.10
+markdown-it-py==4.0.0
+MarkupSafe==3.0.3
+matplotlib-inline==0.2.1
+mccabe==0.7.0
+mdit-py-plugins==0.5.0
+mdurl==0.1.2
+memory-profiler==0.61.0
+memray==1.16.0
+mitmproxy==10.4.2
+mitmproxy-macos==0.6.3
+mitmproxy_rs==0.6.3
+msgpack==1.0.8
+multidict==6.7.0
+mypy==1.8.0
+mypy_extensions==1.1.0
+nodeenv==1.9.1
+numpy==2.3.4
+objgraph==3.6.2
+openai==2.6.1
+packaging==24.2
+parso==0.8.5
+passlib==1.7.4
+pathspec==0.12.1
+pexpect==4.9.0
+platformdirs==4.5.0
+playwright==1.42.0
+pluggy==1.6.0
+pre-commit==3.6.0
+prometheus_client==0.21.1
+prompt_toolkit==3.0.52
+propcache==0.4.1
+protobuf==5.27.3
+psutil==7.1.2
+psycopg2-binary==2.9.9
+ptyprocess==0.7.0
+publicsuffix2==2.20191221
+pure_eval==0.2.3
+py==1.11.0
+py-spy==0.4.0
+pyasn1==0.6.1
+pyasn1_modules==0.4.2
+pycodestyle==2.11.1
+pycparser==2.23
+pydantic==2.12.3
+pydantic-settings==2.1.0
+pydantic_core==2.41.4
+pydocstyle==6.3.0
+pyee==11.0.1
+pyflakes==3.2.0
+Pygments==2.19.2
+pylsqpack==0.3.23
+pyOpenSSL==24.2.1
+pyparsing==3.1.2
+pyperclip==1.9.0
 pytest==7.4.4
 pytest-asyncio==0.23.4
 pytest-cov==4.1.0
-pytest-mock==3.12.0              # Mocking support
-pytest-timeout==2.2.0            # Test timeouts
-pytest-docker==2.0.0             # Docker fixtures for pytest
-responses==0.25.0                # Mock HTTP responses (for requests library)
-factory-boy==3.3.0               # Test data factories
-faker==22.0.0                    # Fake data generation
-
-# Testing - HTTP Mocking & Recording (for httpx-based scrapers)
-vcrpy==6.0.2                     # Record/replay HTTP interactions
-pytest-recording==0.13.2         # pytest integration for VCR.py
-respx==0.21.1                    # httpx-specific async mocking
-freezegun==1.4.0                 # Time mocking for APScheduler tests
-
-# Development Tools
-ruff==0.8.4                      # Modern linter & formatter (replaces black, flake8, isort)
-black==24.1.1                    # Legacy formatter (kept for compatibility)
-flake8==7.0.0                    # Legacy linter (kept for compatibility)
-mypy==1.8.0
-ipython==8.20.0
-pre-commit==3.6.0                # Git hooks framework
-vulture==2.13                    # Dead code detection
-interrogate==1.7.0               # Docstring coverage
-pydocstyle==6.3.0                # Docstring style checking
-
-# Type Stubs
-types-pytz==2024.1.0.20240203              # NEW: Type hints for pytz
-types-python-dateutil==2.8.19.20240106     # NEW: Type hints for dateutil
+pytest-docker==2.0.0
+pytest-mock==3.12.0
+pytest-recording==0.13.2
+pytest-timeout==2.2.0
+python-dateutil==2.8.2
+python-dotenv==1.0.1
+python-json-logger==2.0.7
+python-telegram-bot==22.5
+pytz==2024.1
+PyYAML==6.0.3
+ratelimit==2.2.1
+redis==5.2.1
+referencing==0.37.0
+regex==2025.10.23
+requests==2.32.5
+requests-ip-rotator==1.0.14
+responses==0.25.0
+respx==0.21.1
+rich==14.2.0
+rpds-py==0.28.0
+rq==2.0.0
+rq-dashboard==0.6.1
+ruamel.yaml==0.18.6
+ruamel.yaml.clib==0.2.14
+ruff==0.8.4
+s3transfer==0.14.0
+scalene==1.5.49
+sentry-sdk==2.19.2
+service-identity==24.2.0
+six==1.17.0
+sniffio==1.3.1
+snowballstemmer==3.0.1
+socksio==1.0.0
+sortedcontainers==2.4.0
+soupsieve==2.8
+SQLAlchemy==2.0.25
+SQLAlchemy-Utils==0.41.1
+stack-data==0.6.3
+starlette==0.35.1
+structlog==24.1.0
+tabulate==0.9.0
+tenacity==8.2.3
+textual==6.4.0
+tiktoken==0.12.0
+tokenizers==0.22.1
+tornado==6.4.1
+tqdm==4.67.1
+traitlets==5.14.3
+types-python-dateutil==2.8.19.20240106
+types-pytz==2024.1.0.20240203
+typing-inspection==0.4.2
+typing_extensions==4.15.0
+tzdata==2025.2
+tzlocal==5.3.1
+uc-micro-py==1.0.3
+urllib3==2.5.0
+urwid==2.6.15
+uvicorn==0.27.0
+uvloop==0.22.1
+vcrpy==6.0.2
+virtualenv==20.35.3
+vulture==2.13
+watchfiles==1.1.1
+wcwidth==0.2.14
+websockets==15.0.1
+Werkzeug==3.1.3
+wrapt==1.17.3
+wsproto==1.2.0
+yarl==1.22.0
+zipp==3.23.0
+zstandard==0.23.0
