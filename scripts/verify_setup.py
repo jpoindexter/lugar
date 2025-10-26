@@ -8,6 +8,7 @@ Checks that all required components are properly installed and configured.
 import sys
 from pathlib import Path
 
+
 # Add src to path
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
@@ -52,9 +53,8 @@ def check_database():
         if health_check():
             print("✅ Database connection successful\n")
             return True
-        else:
-            print("❌ Database connection failed\n")
-            return False
+        print("❌ Database connection failed\n")
+        return False
     except Exception as e:
         print(f"❌ Database check error: {e}\n")
         return False
@@ -100,9 +100,8 @@ def check_redis():
             r.ping()
             print("✅ Redis connection successful\n")
             return True
-        else:
-            print("⚠️  Redis not configured (optional)\n")
-            return True
+        print("⚠️  Redis not configured (optional)\n")
+        return True
 
     except Exception as e:
         print(f"⚠️  Redis check error: {e} (optional)\n")
@@ -138,9 +137,8 @@ def check_dependencies():
         print(f"\n❌ Missing packages: {', '.join(missing)}")
         print("Run: pip install -r requirements.txt")
         return False
-    else:
-        print("✅ All critical dependencies installed\n")
-        return True
+    print("✅ All critical dependencies installed\n")
+    return True
 
 
 def check_config_files():
@@ -164,9 +162,8 @@ def check_config_files():
     if missing:
         print(f"\n❌ Missing files: {', '.join(missing)}")
         return False
-    else:
-        print("✅ All configuration files exist\n")
-        return True
+    print("✅ All configuration files exist\n")
+    return True
 
 
 def main():
@@ -214,9 +211,8 @@ def main():
         print("  2. Run scheduler: python -m src.scheduler")
         print("  3. Or run API: python -m src.main")
         return 0
-    else:
-        print("\n⚠️  Some checks failed. Please fix the issues above.")
-        return 1
+    print("\n⚠️  Some checks failed. Please fix the issues above.")
+    return 1
 
 
 if __name__ == "__main__":
