@@ -9,6 +9,7 @@ Guides for developers working on Lugar.
 - [Adding Scrapers](./03-adding-scrapers.md) - Extend to new listing sources
 - [Testing](./04-testing.md) - Testing strategy and running tests
 - [Code Standards](./05-code-standards.md) - Style guide and best practices
+- [Parallel Development](./06-parallel-development.md) - **NEW!** Git worktrees & custom commands for parallel feature development
 
 ## Development Workflow
 
@@ -189,6 +190,7 @@ Continue to specific guides:
 - [Adding Scrapers →](./03-adding-scrapers.md)
 - [Testing →](./04-testing.md)
 - [Code Standards →](./05-code-standards.md)
+- [Parallel Development →](./06-parallel-development.md) - **Recommended for team development**
 
 ---
 
