@@ -198,34 +198,55 @@ mypy src/
 
 ## Testing
 
-### Run All Tests
+### Run Tests
+
+Lugar uses a 3-layer testing strategy:
 
 ```bash
+# 1. Unit tests (fast, ~2s) - Run on every commit
+pytest -m unit
+
+# 2. Integration tests (medium, ~5-10s) - Run before push
+pytest -m integration
+
+# 3. E2E tests (slow, ~30-60s) - Run before deployment
+docker-compose --profile test up --abort-on-container-exit
+
+# Run all tests
 pytest
-```
-
-### Run Specific Tests
-
-```bash
-# Single file
-pytest tests/test_scrapers.py
-
-# Single test
-pytest tests/test_scrapers.py::test_idealista_scraper
 
 # With coverage
-pytest --cov=src --cov-report=html
+pytest --cov=src --cov-report=html tests/
+open htmlcov/index.html
 ```
 
-### Test with Real APIs
+### Test with Markers
 
 ```bash
-# Set real API keys in .env
-USE_MOCK_AI=false
+# Run only scraper tests
+pytest -m scraper
 
-# Run tests
-pytest -m integration
+# Skip slow tests
+pytest -m "not slow"
+
+# Run specific test file
+pytest tests/unit/test_scrapers.py -v
 ```
+
+### Docker Testing
+
+```bash
+# Run integration/E2E tests with real PostgreSQL
+docker-compose --profile test up --abort-on-container-exit
+
+# Run specific tests
+docker-compose --profile test run test-runner pytest tests/integration/ -v
+
+# Cleanup
+docker-compose --profile test down -v
+```
+
+See [Testing Guide](./04-testing.md) for comprehensive documentation.
 
 ## Debugging
 

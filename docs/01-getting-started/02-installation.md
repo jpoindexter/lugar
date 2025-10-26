@@ -236,18 +236,41 @@ pre-commit run --all-files
 
 ### Testing Setup
 
+All testing dependencies are included in `requirements.txt`:
+
 ```bash
-# Python tests
-cd apps/api
-pytest
+# Verify test dependencies installed
+pytest --version  # Should show pytest 7.4.4
 
-# Frontend tests
-cd apps/web
-pnpm test
+# Run unit tests (fast, ~2s)
+pytest -m unit
 
-# E2E tests
-pnpm test:e2e
+# Run integration tests with VCR.py cassettes
+pytest -m integration
+
+# Run E2E tests with Docker
+docker-compose --profile test up --abort-on-container-exit
+
+# Run all tests with coverage
+pytest --cov=src --cov-report=html tests/
+open htmlcov/index.html
 ```
+
+**Testing Tools Installed**:
+
+| Package | Purpose |
+|---------|---------|
+| pytest-asyncio | Async test support |
+| pytest-cov | Coverage reporting |
+| vcrpy | HTTP recording/replay |
+| pytest-recording | VCR.py integration |
+| respx | httpx mocking |
+| pytest-docker | Docker fixtures |
+| freezegun | Time mocking |
+| factory-boy | Test data factories |
+| faker | Fake data generation |
+
+See [Testing Guide](../04-development/04-testing.md) for complete documentation.
 
 ## Project Structure
 

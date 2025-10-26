@@ -85,6 +85,26 @@ Try:
 
 Bot triggers a manual search and sends any new listings found.
 
+## Step 6: Verify Setup (Optional)
+
+Run the test suite to ensure everything is properly configured:
+
+```bash
+# Run all unit tests (fast, ~2s)
+docker-compose --profile test run test-runner pytest -m unit -v
+
+# Or run full test suite with coverage
+docker-compose --profile test up --abort-on-container-exit
+
+# Cleanup
+docker-compose --profile test down -v
+```
+
+**Expected output**: All tests should pass. If any fail, check:
+- Database connection (postgres service running)
+- Environment variables (.env file configured)
+- Dependencies installed (requirements.txt)
+
 ## What Happens Next?
 
 Lugar now:

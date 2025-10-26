@@ -138,28 +138,39 @@ Lugar uses a Python-centric stack optimized for:
 
 ## Scraping
 
-### Requests + BeautifulSoup4
+### httpx + BeautifulSoup4
 
 **Purpose**: HTTP client and HTML parsing
 
 **Why This Combo**:
 
-- **Requests**: Simple, reliable HTTP library
+- **httpx**: Modern async HTTP client, successor to Requests
 - **BeautifulSoup**: Easy HTML parsing with CSS selectors
-- **Mature**: Battle-tested, stable APIs
+- **Async Support**: Full asyncio compatibility
+- **HTTP/2**: Better performance
 - **Lightweight**: No browser overhead
+
+**Why httpx over Requests**:
+
+- Native async/await support
+- HTTP/2 and HTTP/1.1 support
+- Better timeout handling
+- Modern API, actively maintained
+- Drop-in replacement for requests
 
 **When to Use**:
 
-- Static HTML sites
-- Sites that don't require JavaScript
-- Fast, simple scraping
+- Static HTML sites (Idealista, Fotocasa in production)
+- Sites that don't require JavaScript rendering
+- Fast, async scraping
+
+**Anti-Bot Note**: Target sites (Idealista, Fotocasa) have enterprise-grade anti-bot protection (DataDome, Geetest). Use httpx + BeautifulSoup with rate limiting and user agent rotation.
 
 ---
 
-### Playwright (Backup)
+### Playwright (Testing Only)
 
-**Purpose**: Browser automation for JavaScript-heavy sites
+**Purpose**: Browser automation for test fixture creation
 
 **Why Playwright**:
 
@@ -170,11 +181,11 @@ Lugar uses a Python-centric stack optimized for:
 
 **When to Use**:
 
-- Sites that require JavaScript
-- Sites with dynamic loading
-- Sites with bot detection (can use real browser)
+- **One-time** test fixture creation (via browser DevTools)
+- Recording VCR.py cassettes (initial run only)
+- **Not for production scraping** (detected by anti-bot systems)
 
-**Note**: Heavier than Requests + BS4. Use only when necessary.
+**Note**: Heavier than httpx + BS4. Use only for test setup, not production.
 
 ---
 
@@ -316,34 +327,86 @@ When scaling beyond MVP, migrate to Celery + Redis for:
 
 ---
 
-### pytest
+### pytest + Modern Testing Stack
 
-**Purpose**: Testing framework
+**Purpose**: Comprehensive testing infrastructure
 
 **Why pytest**:
 
 - **Simple**: Minimal boilerplate
-- **Powerful**: Fixtures, parametrization
-- **Plugins**: Huge ecosystem (pytest-asyncio, pytest-cov)
+- **Powerful**: Fixtures, parametrization, markers
+- **Async Support**: pytest-asyncio for async tests
+- **Plugins**: Huge ecosystem
 - **Industry Standard**: Most popular Python test framework
+
+**Testing Dependencies**:
+
+| Package | Purpose | Why |
+|---------|---------|-----|
+| **pytest-asyncio==0.23.4** | Async test support | Required for httpx, Telegram bot testing |
+| **pytest-cov==4.1.0** | Coverage reporting | Track test coverage (>80% target) |
+| **pytest-mock==3.12.0** | Mocking utilities | Simplified mocking interface |
+| **pytest-timeout==2.2.0** | Test timeouts | Prevent hanging tests |
+| **vcrpy==6.0.2** | HTTP recording | Record/replay HTTP for deterministic tests |
+| **pytest-recording==0.13.2** | VCR.py integration | pytest markers for VCR.py |
+| **respx==0.21.1** | httpx mocking | httpx-specific async mocking (unit tests) |
+| **pytest-docker==2.0.0** | Docker fixtures | Integration tests with real PostgreSQL |
+| **freezegun==1.4.0** | Time mocking | Test APScheduler without waiting |
+| **factory-boy==3.3.0** | Test data factories | Generate realistic test data |
+| **faker==22.0.0** | Fake data generation | Spanish locale support for realism |
+
+**3-Layer Testing Strategy**:
+
+1. **Unit Tests** (fast, <2s) - respx mocking, static fixtures
+2. **Integration Tests** (medium, 5-10s) - VCR.py cassettes, real HTML
+3. **E2E Tests** (slow, 30-60s) - Docker Compose, full pipeline
+
+**Docker Test Profile**:
+
+- In-memory PostgreSQL for speed (tmpfs)
+- test-runner service with coverage reporting
+- Isolated test network
+- Run: `docker-compose --profile test up`
+
+See [Testing Documentation](../04-development/04-testing.md) for complete guide.
 
 ---
 
-### Black + Flake8
+### Ruff (Replaces Black + Flake8 + isort)
 
-**Purpose**: Code formatting and linting
+**Purpose**: Modern all-in-one linter and formatter
 
-**Why Black**:
+**Why Ruff**:
 
-- **Opinionated**: No config needed
-- **Consistent**: Team agrees by default
-- **Fast**: Formats instantly
+- **10-100x Faster**: Written in Rust
+- **All-in-One**: Replaces Black, Flake8, isort, pyupgrade
+- **Compatible**: Black-compatible formatting
+- **Comprehensive**: 700+ lint rules
+- **Fast Pre-commits**: ~1-2s for full codebase
 
-**Why Flake8**:
+**What Ruff Replaces**:
 
-- **Style Checking**: PEP 8 compliance
-- **Error Detection**: Catches common mistakes
-- **Extensible**: Many plugins available
+| Old Tool | Ruff Equivalent | Performance Gain |
+|----------|----------------|------------------|
+| Black | `ruff format` | 10-30x faster |
+| Flake8 | `ruff check` | 10-100x faster |
+| isort | `ruff check --select I` | 10-20x faster |
+| pyupgrade | `ruff check --select UP` | Built-in |
+
+**Pre-commit Performance** (with Ruff):
+
+- **Before** (Black + Flake8 + isort): ~10-12s
+- **After** (Ruff): ~2.3s
+- **Improvement**: 5x faster (78% reduction)
+
+**Configuration**: See `pyproject.toml` and `.pre-commit-config.yaml`
+
+**Alternatives Considered**:
+
+- **Black**: Slow, formatting only
+- **Flake8**: Slow, linting only
+- **Pylint**: Very slow, too opinionated
+- **Ruff**: Fast, comprehensive, modern (✅ chosen)
 
 ---
 
@@ -472,10 +535,16 @@ When scaling beyond MVP, migrate to Celery + Redis for:
 | Web Framework | FastAPI | Fast, modern, type-safe |
 | Database | PostgreSQL 14+ | JSON support, reliability |
 | ORM | SQLAlchemy 2.0 | Industry standard |
-| Scraping | BeautifulSoup4 + Requests | Simple, lightweight |
+| HTTP Client | httpx | Async, modern, HTTP/2 |
+| HTML Parsing | BeautifulSoup4 | Simple, reliable |
 | AI | Claude Haiku | Good quality, low cost |
 | Notifications | Telegram | Free, rich features |
 | Scheduling | APScheduler | Simple for MVP |
+| Testing Framework | pytest | Industry standard |
+| HTTP Mocking | VCR.py + respx | Deterministic, async |
+| Test Infrastructure | Docker Compose | Real services, isolated |
+| Linter/Formatter | Ruff | 10-100x faster than alternatives |
+| Pre-commit Hooks | pre-commit + Ruff | 5x faster (2.3s vs 12s) |
 | Deployment | Railway/Render | Easy, free tier |
 
 ---

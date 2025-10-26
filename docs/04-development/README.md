@@ -54,10 +54,10 @@ python -m src.telegram.bot  # Bot
 1. Create feature branch: `git checkout -b feature/your-feature`
 2. Make changes
 3. Add tests
-4. Run tests: `pytest`
-5. Format code: `black src/ && flake8 src/`
-6. Commit: `git commit -m "feat: your feature"`
-7. Push and create PR
+4. Run tests: `pytest -m unit` (fast)
+5. Format & lint: `pre-commit run --all-files` (uses Ruff, ~2s)
+6. Commit: `git commit -m "feat: your feature"` (pre-commit hooks run automatically)
+7. Push and create PR (integration tests run on push)
 
 ## Key Concepts
 
@@ -124,11 +124,12 @@ Scraper → Database → AI Analysis → Notification
 
 ### Development Tools
 
-- **pytest**: Testing framework
-- **black**: Code formatter
-- **flake8**: Linter
+- **pytest**: Testing framework (with VCR.py, respx, freezegun)
+- **ruff**: Modern linter & formatter (10-100x faster than Black/Flake8)
 - **mypy**: Type checker
+- **pre-commit**: Git hooks (optimized for 2.3s performance)
 - **ipython**: Interactive shell
+- **Docker Compose**: Test infrastructure (in-memory PostgreSQL)
 
 ### IDE Setup
 
