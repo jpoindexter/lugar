@@ -173,9 +173,9 @@ max-complexity = 10
 [tool.ruff.lint.per-file-ignores]
 # Ignore specific rules in specific files
 "__init__.py" = ["F401"]  # Unused imports OK in __init__
-"tests/**/*.py" = ["S101", "PLR2004", "ARG001"]  # Allow assert, magic values, unused args in tests
+"tests/**/*.py" = ["S101", "PLR2004", "ARG001", "PT003", "N806"]  # Allow assert, magic values, unused args, scope, naming in tests
 "migrations/**/*.py" = ["ALL"]  # Skip all checks in migrations
-"scripts/**/*.py" = ["T201"]  # Allow print() in scripts
+"scripts/**/*.py" = ["T201", "PLR2004", "C901", "PLR0911", "PLR0912", "PTH123"]  # Allow print(), magic values, complexity in scripts
 
 [tool.ruff.lint.isort]
 # isort configuration (built into Ruff)

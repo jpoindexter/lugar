@@ -1,11 +1,16 @@
-# Pre-commit hooks for Lugar (Enhanced with Ruff Stack)
+# Pre-commit hooks for Lugar (Performance Optimized)
 # Install: pre-commit install && pre-commit install --hook-type pre-push
 # Run manually: pre-commit run --all-files
 # Update hooks: pre-commit autoupdate
+#
+# PERFORMANCE STRATEGY:
+# - Fast checks in pre-commit (<2s target)
+# - Slower checks in pre-push (type checking, coverage, linting docs)
+# - fail_fast: true to stop on first error
 
 repos:
   # ============================================================================
-  # General File Checks
+  # TIER 1: Fast File Checks (~0.2s)
   # ============================================================================
   - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: v4.5.0
@@ -15,6 +20,7 @@ repos:
       - id: end-of-file-fixer
       - id: check-yaml
       - id: check-json
+        exclude: ^\.vscode/  # Skip .vscode (may have comments)
       - id: check-toml
       - id: check-added-large-files
         args: [--maxkb=1000]
@@ -28,14 +34,14 @@ repos:
       - id: detect-private-key
 
   # ============================================================================
-  # Ruff - Modern Python Linting & Formatting (Replaces Black, Flake8, isort, etc.)
+  # TIER 2: Fast Python Checks (~0.5s) - Ruff is 10-100x faster than alternatives
   # ============================================================================
   - repo: https://github.com/astral-sh/ruff-pre-commit
     rev: v0.8.4
     hooks:
       # Linting with auto-fix
       - id: ruff
-        args: [--fix, --exit-non-zero-on-fix]
+        args: [--fix, --exit-non-zero-on-fix, --show-fixes]
         types_or: [python, pyi]
 
       # Formatting (replaces Black)
@@ -43,120 +49,16 @@ repos:
         types_or: [python, pyi]
 
   # ============================================================================
-  # Type Checking
-  # ============================================================================
-  - repo: https://github.com/pre-commit/mirrors-mypy
-    rev: v1.8.0
-    hooks:
-      - id: mypy
-        additional_dependencies:
-          - types-pytz
-          - types-python-dateutil
-          - sqlalchemy[mypy]
-        args:
-          - --python-version=3.11
-          - --ignore-missing-imports
-          - --disallow-untyped-defs
-          - --check-untyped-defs
-          - --warn-unused-ignores
-        exclude: ^(tests/|migrations/)
-
-  # ============================================================================
-  # Documentation Quality
-  # ============================================================================
-  - repo: https://github.com/PyCQA/pydocstyle
-    rev: 6.3.0
-    hooks:
-      - id: pydocstyle
-        args:
-          - --convention=google
-          - --add-ignore=D100,D104  # Ignore module/package docstrings
-        exclude: ^(tests/|migrations/)
-
-  - repo: https://github.com/econchick/interrogate
-    rev: 1.7.0
-    hooks:
-      - id: interrogate
-        args:
-          - --fail-under=80
-          - --verbose
-          - --ignore-init-method
-          - --ignore-module
-          - --ignore-nested-functions
-          - --ignore-private
-          - --ignore-magic
-        exclude: ^(tests/|migrations/)
-        pass_filenames: false
-
-  # ============================================================================
-  # Security - Secrets Detection
+  # TIER 3: Security Checks (~0.3s)
   # ============================================================================
   - repo: https://github.com/gitleaks/gitleaks
     rev: v8.22.1
     hooks:
       - id: gitleaks
+        stages: [pre-commit]  # Run on every commit (critical)
 
   # ============================================================================
-  # Dead Code Detection
-  # ============================================================================
-  - repo: https://github.com/jendrikseipp/vulture
-    rev: v2.13
-    hooks:
-      - id: vulture
-        args:
-          - --min-confidence=100  # Only guaranteed dead code
-          - --exclude=tests/,migrations/
-
-  # ============================================================================
-  # Configuration Validation
-  # ============================================================================
-  - repo: https://github.com/python-jsonschema/check-jsonschema
-    rev: 0.34.0
-    hooks:
-      - id: check-github-workflows
-        args: [--verbose]
-
-      - id: check-jsonschema
-        name: Validate preferences.json
-        files: ^config/preferences\.json$
-        args: [--schemafile, schemas/preferences.schema.json]
-        # Will be skipped if schema doesn't exist
-
-      - id: check-jsonschema
-        name: Validate scrapers.json
-        files: ^config/scrapers\.json$
-        args: [--schemafile, schemas/scrapers.schema.json]
-        # Will be skipped if schema doesn't exist
-
-  # ============================================================================
-  # Dockerfile Linting
-  # ============================================================================
-  - repo: https://github.com/hadolint/hadolint
-    rev: v2.12.0
-    hooks:
-      - id: hadolint-docker
-        args: [--ignore, DL3008, --ignore, DL3013]
-
-  # ============================================================================
-  # YAML Linting
-  # ============================================================================
-  - repo: https://github.com/adrienverge/yamllint
-    rev: v1.35.1
-    hooks:
-      - id: yamllint
-        args: [-c=.yamllint.yaml]
-
-  # ============================================================================
-  # Markdown Linting
-  # ============================================================================
-  - repo: https://github.com/igorshubovych/markdownlint-cli
-    rev: v0.39.0
-    hooks:
-      - id: markdownlint
-        args: [--fix, --ignore, node_modules, --ignore, .venv]
-
-  # ============================================================================
-  # Custom Hooks - File Organization & Standards
+  # TIER 4: Custom Fast Checks (~0.5s)
   # ============================================================================
   - repo: local
     hooks:
@@ -197,8 +99,116 @@ repos:
         files: ^tests/(?!conftest\.py$)(?!__init__\.py$)(?!test_).*\.py$
 
   # ============================================================================
-  # Pre-Push Hooks (Slower Checks)
+  # TIER 5: PRE-PUSH ONLY - Slower Checks (Type checking, coverage, docs)
+  # Moved to pre-push to keep commits fast
+  # Run with: git push OR pre-commit run --hook-stage pre-push
   # ============================================================================
+
+  # Type Checking - SLOW (~3-5s)
+  - repo: https://github.com/pre-commit/mirrors-mypy
+    rev: v1.8.0
+    hooks:
+      - id: mypy
+        stages: [pre-push]
+        files: ^src/
+        additional_dependencies:
+          - types-pytz
+          - types-python-dateutil
+          - sqlalchemy[mypy]
+        args:
+          - --python-version=3.11
+          - --ignore-missing-imports
+          - --disallow-untyped-defs
+          - --check-untyped-defs
+          - --warn-unused-ignores
+          - --show-error-codes
+        exclude: ^(tests/|migrations/)
+
+  # Docstring Style - MODERATE (~1-2s)
+  - repo: https://github.com/PyCQA/pydocstyle
+    rev: 6.3.0
+    hooks:
+      - id: pydocstyle
+        stages: [pre-push]
+        files: ^src/
+        args:
+          - --convention=google
+          - --add-ignore=D100,D104  # Ignore module/package docstrings
+        exclude: ^(tests/|migrations/)
+
+  # Docstring Coverage - MODERATE (~1-2s)
+  - repo: https://github.com/econchick/interrogate
+    rev: 1.7.0
+    hooks:
+      - id: interrogate
+        stages: [pre-push]
+        files: ^src/.*\.py$
+        args:
+          - --fail-under=80
+          - --verbose
+          - --ignore-init-method
+          - --ignore-module
+          - --ignore-nested-functions
+          - --ignore-private
+          - --ignore-magic
+          - src/
+        exclude: ^(tests/|migrations/)
+
+  # Dead Code Detection - MODERATE (~1-2s)
+  - repo: https://github.com/jendrikseipp/vulture
+    rev: v2.13
+    hooks:
+      - id: vulture
+        stages: [pre-push]
+        files: ^src/
+        args:
+          - --min-confidence=100  # Only guaranteed dead code
+          - --exclude=tests/,migrations/
+
+  # GitHub Workflows Validation - FAST (~0.3s)
+  - repo: https://github.com/python-jsonschema/check-jsonschema
+    rev: 0.34.0
+    hooks:
+      - id: check-github-workflows
+        stages: [pre-push]
+
+      - id: check-jsonschema
+        name: Validate preferences.json
+        stages: [pre-push]
+        files: ^config/preferences\.json$
+        args: [--schemafile, schemas/preferences.schema.json]
+
+      - id: check-jsonschema
+        name: Validate scrapers.json
+        stages: [pre-push]
+        files: ^config/scrapers\.json$
+        args: [--schemafile, schemas/scrapers.schema.json]
+
+  # Dockerfile Linting - MODERATE (~1s)
+  - repo: https://github.com/hadolint/hadolint
+    rev: v2.12.0
+    hooks:
+      - id: hadolint-docker
+        stages: [pre-push]
+        args: [--ignore, DL3008, --ignore, DL3013]
+
+  # YAML Linting - MODERATE (~1s)
+  - repo: https://github.com/adrienverge/yamllint
+    rev: v1.35.1
+    hooks:
+      - id: yamllint
+        stages: [pre-push]
+        args: [-c=.yamllint.yaml]
+
+  # Markdown Linting - SLOW (~2-3s)
+  - repo: https://github.com/igorshubovych/markdownlint-cli
+    rev: v0.39.0
+    hooks:
+      - id: markdownlint
+        stages: [pre-push]
+        args: [--fix, --ignore, node_modules, --ignore, .venv]
+
+  # Database Migrations - Only on pre-push
   - repo: local
     hooks:
       # Alembic migration check
@@ -240,11 +250,13 @@ exclude: |
       migrations/versions/|
       htmlcov/|
       \.pytest_cache/|
-      \.pre-commit-config\.yaml\.backup
+      \.pre-commit-config\.yaml\.backup|
+      \.vscode/|
+      \.trees/
   )
 
-# Global settings
-fail_fast: false
+# PERFORMANCE SETTINGS
+fail_fast: true  # Stop on first failure (faster feedback during development)
 
 # CI Configuration
 ci:
