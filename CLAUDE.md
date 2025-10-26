@@ -4,97 +4,67 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-**Lugar** (Spanish for "place") is an AI-powered apartment finder designed to help find the perfect apartment in Barcelona.
+**Lugar** (Spanish for "place") is an AI-powered apartment finder for Barcelona currently in the **infrastructure-complete, implementation-starting phase**.
+
+### Current Status
+
+✅ **Complete**: Documentation (33 files), Docker setup, dependency management, pre-commit hooks (optimized), configuration system, test infrastructure
+🔴 **Not Implemented**: All runtime Python code in src/ (only empty `__init__.py` stubs exist)
 
 ### What Lugar Does
 
-1. **Scrapes** multiple apartment listing sites (Idealista, Fotocasa, etc.)
+1. **Scrapes** multiple apartment listing sites (Idealista, Fotocasa, Habitaclia)
 2. **Filters** listings using AI that understands natural language criteria
 3. **Analyzes** listings for red flags, fair pricing, and neighborhood insights
 4. **Notifies** via Telegram instantly when matching apartments are found
 
 ### Primary Use Case
 
-Personal tool for apartment hunting in Barcelona. Built for a couple (user + wife) to receive instant Telegram notifications when great apartments become available.
-
-### Key Differentiators
-
-- **AI-powered filtering:** Understands "must have balcony" or "prefer quiet streets"
-- **Multi-source:** Aggregates listings from multiple sites
-- **Instant notifications:** Telegram group chat for both partners
-- **Smart deduplication:** Tracks listings across sites and time
+Personal tool for apartment hunting in Barcelona. Built for instant Telegram notifications when great apartments become available, with AI scoring based on natural language preferences.
 
 ## Tech Stack
 
 ### Core Technologies
 
 **Backend:**
-- Python 3.11+ (scraping, AI, Telegram bot)
-- FastAPI (future REST API for web dashboard)
-- SQLAlchemy + PostgreSQL (data persistence)
-- APScheduler (job scheduling)
+- Python 3.11+ (async/await throughout)
+- FastAPI 0.109.0 (future REST API)
+- SQLAlchemy 2.0.25 + PostgreSQL 14 (async support)
+- APScheduler 3.10.4 (job scheduling)
 
 **AI:**
-- Anthropic Claude API (Haiku tier for cost efficiency)
-- OpenAI GPT (optional fallback)
+- Anthropic Claude 0.18.1 (Haiku tier for cost efficiency ~$0.0005/listing)
+- OpenAI GPT 1.12.0 (optional fallback)
 
 **Scraping:**
-- httpx (async HTTP client)
-- BeautifulSoup4 (HTML parsing)
-- Playwright (for JavaScript-rendered sites, optional)
+- httpx 0.26.0 (async HTTP client, replaces requests)
+- BeautifulSoup4 4.12.3 + lxml 5.1.0 (HTML parsing)
+- Playwright 1.42.0 (for JavaScript-rendered sites)
+- fake-useragent 1.4.0 (user agent rotation)
+- aiolimiter 1.1.0 (async rate limiting - NEW)
 
 **Notifications:**
-- python-telegram-bot (Telegram integration)
+- python-telegram-bot 20.8 (long-polling)
 
-**Deployment:**
-- Docker + Docker Compose
-- Railway.app / Render.com (free tier friendly)
+**Code Quality (Modern Stack - 2025):**
+- **Ruff 0.8.4** (replaces Black, Flake8, isort, pyupgrade, Bandit)
+- mypy 1.8.0 (strict type checking)
+- Vulture 2.13 (dead code detection)
+- interrogate 1.7.0 (docstring coverage ≥80%)
+- pydocstyle 6.3.0 (Google-style docstrings)
 
-### Future Technologies
-
-**Web Dashboard (Planned):**
-- Next.js 14 (App Router)
-- TypeScript, Tailwind CSS
-- shadcn/ui components
-- Prisma ORM
-
-## Project Structure
-
-```
-lugar/
-├── src/                    # Source code
-│   ├── scrapers/          # Web scraping modules (Idealista, Fotocasa, etc.)
-│   ├── ai/                # AI agents (filter, analyze, chat)
-│   ├── telegram/          # Telegram bot
-│   ├── database.py        # SQLAlchemy models
-│   ├── config.py          # Configuration management
-│   └── main.py            # Application entry point
-├── config/                # Configuration files
-│   ├── preferences.json   # Search criteria
-│   └── scrapers.json      # Scraper configuration
-├── docs/                  # Comprehensive documentation
-│   ├── PRD.md            # Product Requirements Document
-│   ├── 01-getting-started/
-│   ├── 02-architecture/
-│   ├── 03-features/
-│   ├── 04-development/
-│   ├── 05-deployment/
-│   ├── 06-api-reference/
-│   └── 07-guides/
-├── tests/                 # Test suite
-├── migrations/            # Alembic database migrations
-├── requirements.txt       # Python dependencies
-├── docker-compose.yml     # Docker development setup
-├── Dockerfile            # Production container
-└── .env.example          # Environment variables template
-```
+**Testing:**
+- pytest 7.4.4 + pytest-asyncio 0.23.4
+- pytest-cov 4.1.0 (coverage ≥80%)
+- pytest-mock 3.12.0, responses 0.25.0 (mocking - NEW)
+- factory-boy 3.3.0, faker 22.0.0 (test data - NEW)
 
 ## Development Commands
 
-### Quick Start with Makefile
+### Quick Start
 
 ```bash
-# One-time setup (installs deps, pre-commit, playwright)
+# One-time setup (creates venv, installs deps, sets up pre-commit)
 make dev-install
 
 # Start development environment
@@ -102,155 +72,82 @@ make docker-up        # Start PostgreSQL + services
 make migrate          # Run database migrations
 make test             # Verify everything works
 
-# Daily workflow
-make format           # Format code with black + isort
-make lint             # Run flake8 linting
-make type-check       # Run mypy type checking
-make test-cov         # Run tests with coverage report
-make ci               # Run all quality checks (format, lint, type-check, test)
+# Daily workflow (MODERN STACK)
+make format           # Ruff format + auto-fix (replaces black/isort)
+make lint             # Ruff linting (replaces flake8)
+make type-check       # mypy type checking
+make test-cov         # Run tests with coverage
+make quality          # Run ALL quality checks (lint, type-check, dead-code, docstring-coverage)
+make ci               # CI simulation (format, lint, type-check, test)
+```
 
-# Docker operations
-make docker-up        # Start all services
-make docker-down      # Stop services (keep data)
-make docker-rebuild   # Rebuild and restart
-make docker-logs      # View logs
-make docker-clean     # Remove containers and volumes
+### Makefile Commands (40+ targets)
 
-# Database operations
+**Testing:**
+```bash
+make test                 # All tests
+make test-cov            # With HTML coverage report (htmlcov/index.html)
+make test-watch          # Watch mode (pytest-watch)
+make test-unit           # Unit tests only (-m unit)
+make test-integration    # Integration tests only (-m integration)
+make test-scraper        # Scraper tests only (-m scraper)
+```
+
+**Code Quality (Modern Stack with Ruff):**
+```bash
+make format              # Ruff format + auto-fix
+make lint                # Ruff linting check
+make type-check          # mypy (strict mode)
+make dead-code           # Vulture dead code detection
+make docstring-coverage  # interrogate (≥80% threshold)
+make security            # Ruff security checks (S rules)
+make quality             # All checks: lint + type-check + dead-code + docstring-coverage
+make pre-commit          # Run all pre-commit hooks manually
+```
+
+**Legacy tools (kept for compatibility):**
+```bash
+make format-legacy       # black + isort (OLD)
+make lint-legacy         # flake8 + black --check (OLD)
+```
+
+**Docker:**
+```bash
+make docker-up           # Start all services
+make docker-down         # Stop (keep data)
+make docker-rebuild      # Rebuild and restart
+make docker-logs         # View logs
+make docker-clean        # Remove containers and volumes
+make docker-ps           # Show running containers
+```
+
+**Database:**
+```bash
 make migrate                           # Apply migrations
 make migrate-create msg="description"  # Create new migration
 make migrate-down                      # Rollback last migration
+make migrate-history                   # Show migration history
 make db-shell                          # Open psql shell
-
-# Run services (non-Docker)
-make run-api          # Start FastAPI server
-make run-bot          # Start Telegram bot
-make run-scraper      # Start scraper worker
+make db-reset                          # DANGEROUS: drop + recreate database
 ```
 
-See `Makefile` for all 40+ available commands.
-
-### Custom Commands (Claude Code)
-
-21 custom commands available in `.claude/commands/`:
-
-**Docker**:
-- `/dev-up` - Start all services with health checks
-- `/dev-down [--clean]` - Stop services
-- `/logs [service]` - View container logs
-- `/rebuild` - Rebuild and restart services
-
-**Workflow**:
-- `/ship` - Complete feature delivery (format→test→commit→push→PR)
-- `/quick-commit "message"` - Fast commit & push (skip PR)
-- `/test-worktree` - Run all quality checks (black, mypy, flake8, pytest)
-- `/sync-worktree` - Update worktree from main
-- `/status-all` - Show status of all worktrees
-
-**Database**:
-- `/migrate "message"` - Create new migration
-
-**Testing**:
-- `/test-pattern "pattern"` - Run tests matching pattern
-- `/test-ai` - Run AI agent tests
-
-**Scrapers**:
-- `/new-scraper <name>` - Create new scraper boilerplate
-- `/scrape-test <source>` - Test scraper manually
-
-See `docs/04-development/06-parallel-development.md` for full list.
-
-### Docker Development
-
+**Run Services (non-Docker):**
 ```bash
-# Start all core services (postgres, telegram-bot, scraper)
-docker-compose up -d
-
-# Start with API server
-docker-compose --profile api up -d
-
-# Run database migrations
-docker-compose --profile migrate up
-
-# View logs
-docker-compose logs -f                    # All services
-docker-compose logs -f telegram-bot       # Telegram bot only
-
-# Execute commands in running container
-docker-compose exec api python -m pytest
-docker-compose exec telegram-bot python -m src.telegram.bot
+make run-api             # FastAPI server (localhost:8000)
+make run-bot             # Telegram bot
+make run-scraper         # Scraper worker (APScheduler)
+make run-scrape-once     # Manual scrape test
 ```
 
-### Manual Development
-
+**Utilities:**
 ```bash
-# One-time setup
-make dev-install
-# OR manually:
-python3.11 -m venv venv
-source venv/bin/activate
-pip install -e '.[dev]'
-pre-commit install
-playwright install chromium
-
-# Database setup
-createdb lugar
-alembic upgrade head
-
-# Run services manually (3 separate terminals)
-python -m src.telegram.bot      # Terminal 1: Telegram bot
-python -m src.scheduler         # Terminal 2: Scraper worker
-uvicorn src.main:app --reload   # Terminal 3: API (optional)
-
-# Testing
-pytest                                    # All tests
-pytest tests/test_scrapers.py            # Specific file
-pytest -k test_price_parsing             # Specific test
-pytest --cov=src --cov-report=html       # With coverage
-pytest -v -s                             # Verbose with print output
-pytest -m unit                           # Only unit tests
-pytest -m integration                    # Only integration tests
+make clean               # Remove build artifacts
+make clean-all           # Clean + remove venv
+make update-deps         # Show outdated packages
+make update-deps-force   # Update all packages (careful!)
 ```
 
-### Database Migrations
-
-```bash
-# Apply all pending migrations
-alembic upgrade head
-
-# Create new migration after model changes
-alembic revision --autogenerate -m "add listing photos field"
-
-# Rollback last migration
-alembic downgrade -1
-
-# Show current migration version
-alembic current
-
-# Show migration history
-alembic history
-```
-
-### Manual Scraping (Testing)
-
-```bash
-# Scrape Idealista manually
-docker-compose exec scraper-worker python -c "
-from src.scrapers.idealista import IdealistaScraper
-import asyncio
-asyncio.run(IdealistaScraper().scrape())
-"
-
-# Test AI filtering
-docker-compose exec scraper-worker python -c "
-from src.ai.filter import FilterAgent
-agent = FilterAgent()
-# ... test agent
-"
-
-# Check database contents
-docker-compose exec postgres psql -U postgres lugar -c "SELECT COUNT(*) FROM listings;"
-```
+See `Makefile` for full list of 40+ commands.
 
 ## Architecture Overview
 
@@ -258,362 +155,589 @@ docker-compose exec postgres psql -U postgres lugar -c "SELECT COUNT(*) FROM lis
 
 Lugar runs as **3 independent services** that communicate via PostgreSQL:
 
-1. **scraper-worker** (`src/scheduler.py`)
-   - APScheduler runs scraping jobs every 15 minutes
-   - Fetches new listings from Idealista/Fotocasa
-   - Deduplicates and stores in database
-   - Triggers AI filtering for new listings
+```
+┌─────────────────────────────────────────────────────────┐
+│                   PostgreSQL Database                    │
+│  (Listings, ScrapingRuns, UserPreferences, Favorites)  │
+└────────────────────┬────────────────────────────────────┘
+         ▲                    ▲                    ▲
+         │                    │                    │
+    ┌────┴─────┐    ┌────────┴────────┐    ┌─────┴──────┐
+    │ Telegram │    │   Scraper       │    │    API     │
+    │   Bot    │    │   Worker        │    │  (Future)  │
+    │          │    │  APScheduler    │    │  FastAPI   │
+    └──────────┘    └─────────────────┘    └────────────┘
+```
 
-2. **telegram-bot** (`src/telegram/bot.py`)
-   - python-telegram-bot long-polling
-   - Listens for commands (`/status`, `/pause`, etc.)
-   - Sends notifications when new high-scoring listings found
-   - Reads from database to show listing history
+**Service 1: Scraper Worker** (`src/scheduler.py`)
+- APScheduler runs scraping jobs every 15 minutes
+- Fetches new listings from Idealista/Fotocasa
+- Deduplicates and stores in database
+- Triggers AI filtering for new listings
 
-3. **api** (`src/main.py`) - Future/Optional
-   - FastAPI REST API for web dashboard
-   - Not required for MVP (Telegram-only)
+**Service 2: Telegram Bot** (`src/telegram/bot.py`)
+- python-telegram-bot long-polling
+- Listens for commands (`/status`, `/pause`, etc.)
+- Sends notifications when new high-scoring listings found
+- Reads from database to show listing history
+
+**Service 3: API** (`src/main.py` - Future/Optional)
+- FastAPI REST API for web dashboard
+- Not required for MVP (Telegram-only)
 
 ### Data Flow
 
 ```
 Every 15 minutes:
 1. APScheduler → ScraperManager.run_all()
-2. For each enabled scraper (Idealista, Fotocasa):
-   - Fetch search results HTML
-   - Parse listing cards → extract data
-   - Check if listing.external_id exists in DB
-   - If new → save to DB, mark for AI filtering
+2. For each enabled scraper:
+   - httpx.get(url) → fetch HTML
+   - BeautifulSoup.parse() → extract listing data
+   - Check if listing.external_id exists in DB (deduplication)
+   - If new → INSERT into listings table
 3. For each new listing:
-   - FilterAgent.score(listing, criteria) → 0-100
+   - FilterAgent.score(listing, criteria) → 0-100 (Claude Haiku API)
    - If score ≥ 70 → TelegramNotifier.send(listing, score)
 4. Telegram bot sends rich message to group chat
 ```
 
 ### Key Abstractions
 
-**BaseScraper Pattern:**
+**BaseScraper Pattern (to be implemented):**
 ```python
-# All scrapers inherit from BaseScraper
-class IdealistaScraper(BaseScraper):
+from abc import ABC, abstractmethod
+
+class BaseScraper(ABC):
+    SOURCE_NAME: str
+
+    @abstractmethod
     async def scrape(self) -> List[Listing]:
-        # Implementation uses httpx + BeautifulSoup
-        pass
+        """Fetch and parse listings from source."""
+
+    async def _fetch(self, url: str) -> str:
+        """Fetch HTML with rate limiting."""
+
+    async def _parse(self, html: str) -> List[Listing]:
+        """Parse HTML to Listing objects."""
 ```
 
-**Database Models (SQLAlchemy):**
-- `Listing` - Apartment data (price, size, location, features, ai_score)
-- `ScrapingRun` - Job history (source, start_time, listings_found, errors)
-- Future: `UserPreference` for multi-user support
+**Database Models (to be in src/database.py):**
+- `Listing` - Apartment data (price, size, location, features, ai_score, created_at)
+- `ScrapingRun` - Job history (source, timestamp, listings_found, errors)
+- `UserPreference` - Search criteria (future: multi-user)
+- `Favorite` - User-marked favorites
 
-**AI Integration:**
-- Direct Anthropic API calls (no MCP in MVP)
-- Claude Haiku for cost efficiency (~$0.0005 per listing)
-- Prompt template: listing data + user criteria → score + reasoning
+**AI Agents (to be implemented):**
+- `FilterAgent` - Score listings 0-100 based on criteria
+- `AnalyzerAgent` - Detect red flags, fair pricing (future)
+- `ChatAgent` - Answer user questions (future)
 
-## Configuration
+## Configuration System
 
 ### Environment Variables (.env)
 
-Required:
-- `DATABASE_URL` - PostgreSQL connection string
-- `TELEGRAM_BOT_TOKEN` - From @BotFather
-- `TELEGRAM_CHAT_ID` - Group chat ID
-- `ANTHROPIC_API_KEY` or `OPENAI_API_KEY` - AI provider
+Create from template: `cp .env.example .env`
 
-Optional:
-- `LOG_LEVEL` - Logging level (default: INFO)
-- `SCRAPE_INTERVAL_MINUTES` - Scraping frequency (default: 30)
-- `NOTIFICATION_THRESHOLD` - Min score for alerts (default: 70)
+**Critical settings:**
+```bash
+# Database
+DATABASE_URL=postgresql://postgres:postgres@localhost:5432/lugar
 
-### Search Criteria (config/preferences.json)
+# Telegram Bot
+TELEGRAM_BOT_TOKEN=123456789:ABCdefGHIjklMNOpqrsTUVwxyz
+TELEGRAM_CHAT_ID=-1001234567890
+
+# AI
+ANTHROPIC_API_KEY=sk-ant-api03-...
+AI_MODEL=claude-3-haiku-20240307  # haiku (cheapest) | sonnet | opus
+AI_MATCH_THRESHOLD=70             # 0-100 score threshold for notifications
+
+# Scraper
+SCRAPE_INTERVAL_MINUTES=15        # How often to scrape
+SCRAPE_PAGES_PER_SOURCE=3         # Pagination limit
+SCRAPE_DELAY_SECONDS=2            # Polite rate limiting
+```
+
+See `.env.example` for 150+ lines of configuration options.
+
+### config/preferences.json
+
+User search criteria with natural language support:
 
 ```json
 {
   "criteria": {
     "price": {"min": 800, "max": 1400},
-    "size": {"min": 50},
-    "bedrooms": {"min": 1},
-    "neighborhoods": ["Eixample", "Gràcia", "Sants"],
-    "features": {
-      "required": ["elevator"],
-      "preferred": ["balcony", "A/C"]
-    },
-    "natural_language": [
-      "Must have balcony or terrace",
-      "Prefer quiet streets",
-      "Close to metro stations"
-    ]
+    "size": {"min": 50, "max": 80},
+    "bedrooms": {"min": 1, "max": 2},
+    "neighborhoods": ["Eixample", "Gràcia", "Sant Antoni"],
+    "exclude_neighborhoods": ["Raval"],
+    "must_have": ["elevator"],
+    "nice_to_have": ["balcony", "air_conditioning"],
+    "deal_breakers": ["ground_floor", "studio"]
   },
-  "notification_threshold": 70
+  "ai_preferences": {
+    "location": "Quiet street away from nightlife but close to metro...",
+    "building": "Well-maintained building with good insulation...",
+    "neighborhood": "Safe residential area with cafes and parks...",
+    "apartment_condition": "Move-in ready, clean, modern appliances...",
+    "deal_breakers": "No apartments on very noisy streets..."
+  },
+  "scoring_weights": {
+    "location": 0.30,
+    "price_value": 0.25,
+    "condition": 0.20,
+    "features": 0.15,
+    "neighborhood": 0.10
+  },
+  "notification_preferences": {
+    "min_score_to_notify": 70,
+    "max_notifications_per_day": 20,
+    "notify_immediately": true
+  }
 }
 ```
 
-## Current Status
+### config/scrapers.json
 
-### Implemented (✅)
+Source-specific configuration with CSS selectors:
 
-**Infrastructure (Complete)**:
-- [x] Python packaging (pyproject.toml with modern build system)
-- [x] Database migrations (Alembic configured with .env loading)
-- [x] Testing infrastructure (pytest with comprehensive fixtures)
-- [x] Quality gates (pre-commit hooks + GitHub Actions CI/CD)
-- [x] Developer tooling (VS Code configs, Makefile, EditorConfig)
-- [x] Custom commands (21 commands for workflow automation)
-- [x] Parallel development (Git worktrees setup)
-- [x] Documentation (comprehensive docs/ directory, CONTRIBUTING.md)
-- [x] MCP servers (postgres, puppeteer, google-maps documented)
-
-**Project Setup**:
-- [x] Project structure and configuration files
-- [x] Docker development environment
-- [x] Configuration system (.env, JSON configs)
-
-### In Progress (🚧)
-
-**Core Implementation** (Ready to build):
-- [ ] Database models (`src/database.py` - connect to Alembic)
-- [ ] Idealista scraper implementation
-- [ ] Fotocasa scraper implementation
-- [ ] AI Filter agent
-- [ ] Telegram bot core
-
-### Planned (📋)
-
-- [ ] AI Analyzer agent
-- [ ] Web dashboard (Next.js)
-- [ ] Price prediction ML model
-- [ ] Neighborhood intelligence
-- [ ] Multi-user support
-
-## Code Standards
-
-### Python Style (Automated Enforcement)
-
-All code is automatically formatted and checked via pre-commit hooks and CI:
-
-- **Formatting**: Black (line-length=100, installed in `.pre-commit-config.yaml`)
-- **Linting**: Flake8 with plugins (docstrings, bugbear, comprehensions)
-- **Type Checking**: MyPy strict mode (disallow_untyped_defs=true)
-- **Import Sorting**: isort (black profile)
-- **Security**: Bandit scanning
-- **Line Length**: 100 characters max
-- **Docstrings**: Google-style required for public functions
-- **Type Hints**: Required on all function signatures
-
-**Before committing**:
-```bash
-make format      # Auto-format with black + isort
-make lint        # Check with flake8
-make type-check  # Verify types with mypy
-make ci          # Run all checks (recommended)
-```
-
-Or use pre-commit hooks (auto-installed with `make dev-install`):
-```bash
-pre-commit run --all-files
-```
-
-### Testing (80%+ Coverage Required)
-
-**Test Organization**:
-- Use fixtures from `tests/conftest.py` (database, mocks, test data)
-- Mark tests: `@pytest.mark.unit`, `@pytest.mark.integration`, `@pytest.mark.slow`
-- Mock external APIs (AI, Telegram) using fixtures
-- Use `responses` library for HTTP mocking
-- Use `factory-boy` for test data generation
-
-**Available Fixtures** (see `tests/conftest.py`):
-- `db_session` / `async_db_session` - Database sessions
-- `mock_anthropic_response` / `mock_openai_response` - AI API responses
-- `mock_telegram_bot` / `mock_telegram_update` - Telegram mocks
-- `sample_listing_data` - Realistic listing data
-- `mock_idealista_html` / `mock_fotocasa_html` - HTML responses
-
-**Running Tests**:
-```bash
-make test              # All tests
-make test-cov          # With coverage report (htmlcov/)
-make test-unit         # Only unit tests
-make test-integration  # Only integration tests
-pytest -k "scraper"    # Tests matching pattern
-```
-
-**Coverage Enforcement**:
-- CI fails if coverage < 80%
-- View report: `htmlcov/index.html` after `make test-cov`
-- Exclude lines: `# pragma: no cover`
-
-### Commit Messages (Conventional Commits)
-
-Format: `<type>(<scope>): <subject>`
-
-**Types**:
-- `feat`: New feature
-- `fix`: Bug fix
-- `docs`: Documentation only
-- `refactor`: Code refactoring
-- `test`: Tests
-- `chore`: Maintenance
-
-**Examples**:
-```bash
-feat(scraper): add Fotocasa scraper
-fix(ai): handle missing description gracefully
-docs: update installation instructions
-test(scrapers): add integration tests
-```
-
-CI enforces this via commitlint (future enhancement).
-
-## Key Files to Read
-
-**For understanding the system:**
-1. `docs/PRD.md` - Complete product requirements
-2. `docs/02-architecture/01-system-overview.md` - Architecture
-3. `docs/01-getting-started/01-quick-start.md` - Setup instructions
-
-**For implementation:**
-1. `src/main.py` - Application entry point
-2. `src/scrapers/base.py` - Scraper interface
-3. `src/database.py` - Data models
-4. `config/preferences.json` - Search criteria format
-
-**For extending:**
-1. `docs/04-development/03-adding-scrapers.md` - Add listing sources
-2. `docs/04-development/04-testing.md` - Testing guide
-3. `docs/04-development/05-code-standards.md` - Code style
-4. `docs/04-development/06-parallel-development.md` - Git worktrees + custom commands
-5. `docs/04-development/07-mcp-setup.md` - MCP server configuration
-
-**For infrastructure:**
-1. `pyproject.toml` - All tool configurations (black, pytest, mypy, coverage)
-2. `.pre-commit-config.yaml` - Pre-commit hook definitions
-3. `.github/workflows/` - CI/CD pipelines (tests, linting)
-4. `tests/conftest.py` - Shared test fixtures
-5. `Makefile` - Development commands
-
-## Implementation Patterns
-
-### Adding a New Scraper
-
-1. **Create scraper class** in `src/scrapers/newsource.py`:
-```python
-from src.scrapers.base import BaseScraper
-
-class NewSourceScraper(BaseScraper):
-    SOURCE_NAME = "newsource"
-
-    async def scrape(self) -> List[Listing]:
-        # 1. Build search URL from preferences
-        # 2. Fetch HTML with httpx
-        # 3. Parse with BeautifulSoup
-        # 4. Return List[Listing] objects
-        pass
-```
-
-2. **Add to config** in `config/scrapers.json`:
 ```json
 {
   "sources": [
-    {"name": "newsource", "enabled": true, "priority": 3}
+    {
+      "name": "idealista",
+      "enabled": true,
+      "priority": 1,
+      "config": {
+        "base_url": "https://www.idealista.com",
+        "search_path": "/alquiler-viviendas/barcelona-barcelona/",
+        "selectors": {
+          "listing_container": "article.item",
+          "title": ".item-link",
+          "price": ".item-price",
+          "details": ".item-detail",
+          "url": ".item-link[href]",
+          "photo": ".item-multimedia img[src]"
+        }
+      },
+      "rate_limiting": {
+        "requests_per_minute": 20,
+        "delay_between_requests": 3
+      }
+    }
   ]
 }
 ```
 
-3. **Register** in `src/scrapers/manager.py`:
-```python
-SCRAPERS = {
-    'idealista': IdealistaScraper,
-    'newsource': NewSourceScraper,  # Add here
-}
+## Pre-commit Hooks (RECENTLY OPTIMIZED)
+
+### Performance Strategy
+
+Pre-commit hooks use a **2-tier performance strategy**:
+
+**Pre-commit (Fast - ~2.3s):**
+- File checks (trailing whitespace, EOF, YAML/JSON/TOML validation)
+- Ruff linting + formatting (10-100x faster than Black+Flake8)
+- GitLeaks secret scanning (CRITICAL - always runs)
+- Custom validators (file size 300 lines, organization, naming)
+
+**Pre-push (Thorough - ~5-8s):**
+- mypy type checking (~3-5s) - slowest check
+- pydocstyle + interrogate (docstring validation)
+- Vulture (dead code detection)
+- Markdown/YAML/Dockerfile linting
+- Alembic migration checks
+
+### Key Settings
+
+```yaml
+fail_fast: true  # Stop on first error (faster feedback)
+exclude: .vscode/, .trees/  # Skip irrelevant directories
 ```
 
-4. **Write tests** in `tests/test_scrapers.py`:
-```python
-@pytest.mark.asyncio
-async def test_newsource_price_parsing():
-    scraper = NewSourceScraper()
-    assert scraper._parse_price("1.200€") == 1200
+### Performance Results
+
+| Metric | Before | After | Improvement |
+|--------|--------|-------|-------------|
+| **Commit time** | ~10-12s | **~2.3s** | **5x faster** (78% reduction) |
+| **Push time** | N/A | ~5-8s | All thorough checks |
+
+### Usage
+
+```bash
+# Fast commits (automatic - 2.3s)
+git commit -m "feat: add new feature"
+
+# Thorough checks (automatic on push - 8s)
+git push
+
+# Manual thorough check
+pre-commit run --hook-stage pre-push --all-files
+
+# Install both hooks (done by make dev-install)
+pre-commit install
+pre-commit install --hook-type pre-push
 ```
 
-See: `docs/04-development/03-adding-scrapers.md` for full guide
+### Custom Validation Scripts
 
-### Adding a Telegram Command
+Located in `scripts/`:
 
-1. **Define handler** in `src/telegram/commands.py`:
+1. **check_file_size.py** - Enforces 300-line limit (50 for `__init__.py`, 600 for tests)
+2. **check_file_organization.py** - Ensures files in correct directories
+3. **check_file_naming.py** - Enforces snake_case naming convention
+
+## Code Standards
+
+### File Organization (Enforced by Pre-commit)
+
+```
+src/
+├── scrapers/          # Scraper implementations (*_scraper.py or source name)
+├── ai/                # AI agents (*Agent.py pattern)
+├── telegram/          # Telegram bot components
+├── database.py        # SQLAlchemy models
+├── config.py          # Pydantic Settings
+└── main.py            # FastAPI app
+```
+
+**Rules enforced:**
+- All files ≤300 lines (src/**/*.py)
+- `__init__.py` ≤50 lines (imports only)
+- Test files ≤600 lines (tests/**/*.py)
+- snake_case naming (no uppercase, hyphens, spaces)
+- No Python code in config/ (JSON/YAML/TOML only)
+- Test files must match `test_*.py`
+
+### Coding Conventions
+
+**Type hints required:**
 ```python
-async def handle_favorites(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    """Handle /favorites command"""
-    # Query database for favorited listings
-    # Format and send message
+def fetch_listings(url: str, max_pages: int = 3) -> List[Listing]:
+    """Fetch listings from URL."""
     pass
 ```
 
-2. **Register** in `src/telegram/bot.py`:
+**Google-style docstrings required (≥80% coverage):**
 ```python
-application.add_handler(CommandHandler("favorites", handle_favorites))
+def parse_price(price_str: str) -> int:
+    """Extract numeric price from string.
+
+    Args:
+        price_str: Price string like "1.200 €/mes"
+
+    Returns:
+        Price as integer (1200)
+
+    Raises:
+        ValueError: If price cannot be parsed
+    """
+    pass
 ```
 
-3. **Restart bot**:
+**Async/await pattern:**
+```python
+async def scrape(self) -> List[Listing]:
+    """Fetch and parse listings asynchronously."""
+    async with httpx.AsyncClient(timeout=30) as client:
+        response = await client.get(url)
+        return await self._parse(response.text)
+```
+
+**Logging with structlog:**
+```python
+import structlog
+logger = structlog.get_logger()
+
+logger.info("scraper.started", source="idealista", pages=3)
+logger.error("scraper.failed", source="idealista", error=str(e))
+```
+
+### Ruff Configuration (Modern Stack)
+
+**Enabled rule sets (pyproject.toml):**
+- E/W (pycodestyle)
+- F (Pyflakes)
+- I (isort - import sorting)
+- C90 (McCabe complexity ≤10)
+- N (pep8-naming)
+- UP (pyupgrade)
+- ASYNC (flake8-async)
+- S (bandit security)
+- B (bugbear)
+- And 13 more...
+
+**Per-file ignores:**
+```toml
+"__init__.py" = ["F401"]  # Unused imports OK
+"tests/**/*.py" = ["S101", "PLR2004", "PT003", "N806"]  # Allow assert, magic values
+"scripts/**/*.py" = ["T201", "PLR2004", "C901"]  # Allow print(), complexity
+```
+
+### mypy Configuration
+
+```toml
+[tool.mypy]
+python_version = "3.11"
+disallow_untyped_defs = true        # Strict typing
+disallow_incomplete_defs = true
+check_untyped_defs = true
+warn_unused_ignores = true
+strict_equality = true
+show_error_codes = true
+
+[[tool.mypy.overrides]]
+module = ["anthropic.*", "openai.*", "telegram.*"]
+ignore_missing_imports = true
+```
+
+## Docker Setup
+
+### Services
+
+```yaml
+postgres (health_check)
+  ↓
+  ├→ api (FastAPI) [port 8000, profile: api]
+  ├→ telegram-bot (long-polling)
+  └→ scraper-worker (APScheduler)
+
+redis (optional, profile: production)
+pgadmin (optional, port 5050, profile: dev-tools)
+migrate (one-time, profile: migrate)
+```
+
+### Profiles
+
 ```bash
-docker-compose restart telegram-bot
+# Core services (postgres, telegram, scraper)
+docker-compose up -d
+
+# With API server
+docker-compose --profile api up -d
+
+# With dev tools (PgAdmin on :5050)
+docker-compose --profile dev-tools up -d
+
+# Run migrations
+docker-compose --profile migrate up
+
+# Production (all services)
+docker-compose --profile production up -d
 ```
 
-### Modifying Search Criteria
+### Common Commands
 
-**Option 1: Edit config file** (requires restart):
 ```bash
-nano config/preferences.json
-docker-compose restart scraper-worker
+# View logs
+docker-compose logs -f telegram-bot
+
+# Execute in container
+docker-compose exec scraper-worker python -m pytest
+
+# Rebuild after code changes
+docker-compose up -d --build
+
+# Clean up
+docker-compose down -v  # Remove volumes
 ```
 
-**Option 2: Via Telegram** (future feature):
+## Testing Infrastructure
+
+### Test Fixtures (tests/conftest.py)
+
+**Fully configured and ready to use:**
+
+**Database:**
+- `db_engine` - In-memory SQLite (sync)
+- `db_session` - Sync session
+- `async_db_engine` - Async SQLite
+- `async_db_session` - Async session
+
+**Mocks:**
+- `mock_anthropic_response` - Claude API
+- `mock_openai_response` - GPT API
+- `mock_ai_client` - Async mock
+- `mock_telegram_bot` - Bot instance
+- `mock_telegram_update` - Update object
+- `mock_rate_limiter` - aiolimiter mock
+
+**Test Data:**
+- `sample_listing_data` - Realistic apartment
+- `sample_user_preferences` - Search criteria
+- `mock_idealista_html` - HTML response
+- `mock_fotocasa_html` - HTML response
+
+**API:**
+- `api_client` - AsyncClient for FastAPI
+
+### Test Markers
+
+```python
+@pytest.mark.unit          # Fast unit tests
+@pytest.mark.integration   # Slower integration tests
+@pytest.mark.scraper       # Scraper-specific tests
+@pytest.mark.ai            # AI agent tests
+@pytest.mark.telegram      # Telegram bot tests
+@pytest.mark.slow          # Very slow tests
 ```
-/criteria price min 900 max 1500
+
+### Running Tests
+
+```bash
+# All tests
+pytest
+make test
+
+# With coverage (HTML report at htmlcov/index.html)
+make test-cov
+
+# Specific markers
+pytest -m unit
+pytest -m "not slow"
+
+# Specific file/test
+pytest tests/test_scrapers.py
+pytest tests/test_scrapers.py::test_price_parsing -v
+
+# Watch mode
+make test-watch
+
+# With print output
+pytest -v -s
 ```
 
-## Deployment
+### Coverage Goals
 
-**MVP Deployment (Recommended):**
-- Docker Compose on local machine or VPS
-- Railway.app or Render.com free tier
-- PostgreSQL free tier (10GB)
-- Claude Haiku API (~$5-10/month)
+- Target: ≥80% code coverage
+- Excluded: tests/, migrations/, __pycache__
+- HTML report: `make test-cov` → `htmlcov/index.html`
+- CI enforces coverage threshold
 
-**Production Deployment:**
-- Same as MVP but on paid tier if needed
-- Add monitoring (Sentry)
-- Set up database backups
-- Configure alerts
+## Implementation Guide
 
-See: `docs/05-deployment/`
+### Starting MVP Development
 
-## Resources
+**Critical path (to begin implementation):**
 
-**Documentation:**
-- Full docs in `docs/` directory
-- PRD: `docs/PRD.md`
-- Quick start: `docs/01-getting-started/01-quick-start.md`
+1. **src/database.py** - SQLAlchemy models
+   ```python
+   from sqlalchemy import Column, Integer, String, Float, DateTime, JSON
+   from sqlalchemy.ext.asyncio import AsyncAttrs
+   from sqlalchemy.orm import DeclarativeBase
 
-**External APIs:**
-- Anthropic Claude: https://docs.anthropic.com/
-- Telegram Bot API: https://core.telegram.org/bots/api
-- python-telegram-bot: https://docs.python-telegram-bot.org/
+   class Base(AsyncAttrs, DeclarativeBase):
+       pass
 
-**Scraping:**
-- BeautifulSoup: https://www.crummy.com/software/BeautifulSoup/
-- httpx: https://www.python-httpx.org/
+   class Listing(Base):
+       __tablename__ = "listings"
+       id = Column(Integer, primary_key=True)
+       external_id = Column(String, unique=True, index=True)
+       title = Column(String)
+       price = Column(Float)
+       size = Column(Float)
+       bedrooms = Column(Integer)
+       # ... see docs/02-architecture/04-database-schema.md
+   ```
+
+2. **src/config.py** - Pydantic Settings
+   ```python
+   from pydantic_settings import BaseSettings
+
+   class Settings(BaseSettings):
+       DATABASE_URL: str
+       TELEGRAM_BOT_TOKEN: str
+       ANTHROPIC_API_KEY: str
+       # ... load from .env
+
+       class Config:
+           env_file = ".env"
+   ```
+
+3. **src/scrapers/base.py** - Abstract scraper
+4. **src/scrapers/idealista.py** - First scraper
+5. **src/scrapers/manager.py** - Orchestration
+6. **src/ai/base.py** - Abstract AI agent
+7. **src/ai/filter.py** - AI filtering
+8. **src/telegram/bot.py** - Telegram integration
+9. **src/scheduler.py** - APScheduler main loop
+10. **Database migrations** - Create initial schema
+
+### Best Practices
+
+**Before starting implementation:**
+1. Read `docs/02-architecture/` - System design
+2. Read `docs/04-development/` - Development guides
+3. Set up environment: `make dev-install`
+4. Create database models first
+5. Write tests with provided fixtures
+
+**Development workflow:**
+1. Create feature branch
+2. Implement with type hints + docstrings
+3. Write tests (use conftest.py fixtures)
+4. Run `make quality` (lint, type-check, dead-code, docstring-coverage)
+5. Commit (pre-commit hooks run automatically <2s)
+6. Push (pre-push hooks run automatically ~8s)
+
+**Async pattern:**
+```python
+# For I/O-bound operations (scraping, database, AI)
+async def fetch_listings(self) -> List[Listing]:
+    async with httpx.AsyncClient(timeout=30) as client:
+        response = await client.get(url)
+        return await self._parse(response.text)
+
+# For database (async SQLAlchemy)
+async def save_listing(self, listing: Listing):
+    async with async_session() as session:
+        session.add(listing)
+        await session.commit()
+```
 
 ## Important Notes
+
+### Current Implementation Status
+
+**✅ Complete:**
+- All documentation (33 markdown files)
+- Configuration system (.env, JSON configs)
+- Docker multi-service architecture
+- Dependency management (65+ packages)
+- Pre-commit hooks (optimized 2-tier system)
+- Testing infrastructure (fixtures, markers, mocks)
+- Database migration framework (Alembic)
+- Development tooling (Makefile, scripts)
+
+**🔴 Not Implemented (waiting for first implementation):**
+- All Python source code in src/ (only `__init__.py` stubs)
+- Database models (src/database.py)
+- Scrapers (src/scrapers/)
+- AI agents (src/ai/)
+- Telegram bot (src/telegram/)
+- Database migrations (migrations/versions/)
+
+### Key Design Decisions
+
+1. **Multi-service architecture** - Three independent services (scraper, bot, API) communicate via PostgreSQL
+2. **Async-first** - httpx (not requests), async SQLAlchemy, aiolimiter for rate limiting
+3. **Database-centric** - PostgreSQL as single source of truth (no in-memory state)
+4. **AI cost optimization** - Claude Haiku (~$0.0005/listing) with optional Sonnet upgrade
+5. **Rate limiting** - Polite scraping with aiolimiter (20 req/min Idealista, 15 req/min Fotocasa)
+6. **Notification threshold** - Configurable score (default 70/100)
+7. **Testing with SQLite** - In-memory for speed, PostgreSQL for production
+8. **Docker for development** - Multi-stage Dockerfile with profiles
+9. **Pre-commit hooks split** - Fast checks on commit (<2s), slow checks on push (~8s)
+10. **Configuration over convention** - JSON configs for scrapers/preferences, not hardcoded
 
 ### Ethical Scraping
 
 - Respect robots.txt
 - Use polite rate limiting (2-5 second delays)
+- Rotate user agents
 - Don't overwhelm servers
 - Cache responses during development
-- Rotate user agents
 
 ### AI Cost Management
 
@@ -630,84 +754,10 @@ See: `docs/05-deployment/`
 - Telegram bot token is sensitive
 - Don't expose database publicly
 - Use environment variables for all secrets
-
-## Getting Help
-
-1. **Documentation:** Check `docs/` directory first
-2. **Code Comments:** In-code documentation for complex logic
-3. **Tests:** Tests show usage examples
-4. **Logs:** Check `logs/` for debugging info
-
-## Git Workflow
-
-### Standard Workflow
-
-**Branches:**
-- `main` - Stable, deployable code (protected)
-- Feature branches: `feature/scraper-fotocasa`
-- Fix branches: `fix/telegram-encoding`
-
-**Before Committing:**
-```bash
-make ci  # Runs: format, lint, type-check, test
-```
-
-Pre-commit hooks auto-run on `git commit` (installed via `make dev-install`).
-
-**Conventional commit format required**:
-```bash
-feat(scraper): add Fotocasa scraper
-```
-
-### Parallel Development with Git Worktrees
-
-For working on multiple features simultaneously without branch switching:
-
-**Create worktree**:
-```bash
-/create-worktree feature-name
-# Creates .trees/feature-name/ with branch feature/feature-name
-```
-
-**Work in worktree**:
-```bash
-cd .trees/feature-name/
-# Make changes, commit, test
-/test-worktree  # Run quality checks
-```
-
-**Sync with main**:
-```bash
-/sync-worktree  # Pull latest from main, merge
-```
-
-**Merge to main**:
-```bash
-/merge-feature  # Safe merge with checks
-```
-
-**View all worktrees**:
-```bash
-/status-all  # Table showing all worktrees status
-```
-
-See `docs/04-development/06-parallel-development.md` for complete guide.
-
-### CI/CD
-
-**GitHub Actions** run on every push/PR:
-- **tests.yml**: Matrix testing (Python 3.11, 3.12), coverage, integration tests
-- **lint.yml**: All linters (Black, Flake8, MyPy, Bandit, Markdown, YAML)
-
-**Required checks**:
-- All tests pass
-- Coverage ≥ 80%
-- No linting errors
-- No type errors
-- No security issues (Bandit)
+- GitLeaks scans on every commit (pre-commit hook)
 
 ---
 
 **Last Updated:** 2025-01-26
 **Current Phase:** Infrastructure Complete, Core Implementation Starting
-**Status:** Ready for Feature Development
+**Pre-commit Performance:** Optimized to ~2.3s (5x faster than before)
