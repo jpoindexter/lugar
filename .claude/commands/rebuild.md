@@ -3,12 +3,14 @@ Rebuild Docker images and restart services after code changes.
 Steps:
 
 1. **Detect which files changed** (helpful context):
+
    ```bash
    git status --short
    git diff --name-only
    ```
 
 2. **Show what will be rebuilt**:
+
    ```
    Rebuilding Docker services...
 
@@ -23,11 +25,13 @@ Steps:
    ```
 
 3. **Rebuild and restart**:
+
    ```bash
    docker-compose up -d --build
    ```
 
 4. **Wait for services to start** (with progress indicator):
+
    ```bash
    echo "Waiting for services to be ready..."
    sleep 5
@@ -35,6 +39,7 @@ Steps:
    ```
 
 5. **Run quick health checks**:
+
    ```bash
    # Check database
    docker-compose exec postgres pg_isready -U postgres
@@ -44,11 +49,13 @@ Steps:
    ```
 
 6. **Show recent logs** (last 10 lines per service):
+
    ```bash
    docker-compose logs --tail=10
    ```
 
 7. **Display success summary**:
+
    ```
    ✓ Services rebuilt and restarted!
 
@@ -62,12 +69,14 @@ Steps:
    ```
 
 **When to use:**
+
 - After modifying Python code (src/)
 - After changing requirements.txt
 - After updating Dockerfile or docker-compose.yml
 - When services aren't reflecting latest code changes
 
 **Note:** This preserves database data. To start fresh, use:
+
 ```
 /dev-down --clean
 /dev-up

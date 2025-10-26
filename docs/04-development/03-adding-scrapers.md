@@ -394,6 +394,7 @@ class JavaScriptScraper(BaseScraper):
 ```
 
 Add `playwright` to `requirements.txt`:
+
 ```txt
 playwright==1.40.0
 ```
@@ -401,6 +402,7 @@ playwright==1.40.0
 ### Handling Pagination
 
 **Load More Button:**
+
 ```python
 while True:
     # Parse current page
@@ -418,6 +420,7 @@ while True:
 ```
 
 **Infinite Scroll:**
+
 ```python
 previous_height = 0
 while True:
@@ -435,6 +438,7 @@ while True:
 ### Handling Anti-Bot Measures
 
 **Rotating User Agents:**
+
 ```python
 import random
 
@@ -452,6 +456,7 @@ def _get_headers(self) -> dict:
 ```
 
 **Request Delays:**
+
 ```python
 import random
 import asyncio
@@ -463,6 +468,7 @@ async def _rate_limit_delay(self):
 ```
 
 **Proxies (if needed):**
+
 ```python
 self.client = httpx.AsyncClient(
     proxies={
@@ -504,22 +510,27 @@ async def _fetch_page(self, url: str) -> Optional[str]:
 ## Common Pitfalls
 
 ### 1. Hardcoded Selectors
+
 **Problem:** Selectors change when site updates
 **Solution:** Store selectors in `config/scrapers.json`
 
 ### 2. Missing Error Handling
+
 **Problem:** One bad listing crashes entire scrape
 **Solution:** Try/except around each listing parse
 
 ### 3. No Rate Limiting
+
 **Problem:** Get IP banned
 **Solution:** Always add delays between requests
 
 ### 4. Assuming Data Exists
+
 **Problem:** `KeyError` when field missing
 **Solution:** Use `.get()` and provide defaults
 
 ### 5. Not Handling Pagination
+
 **Problem:** Only get first page
 **Solution:** Implement pagination logic
 

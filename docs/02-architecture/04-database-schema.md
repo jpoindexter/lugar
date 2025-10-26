@@ -5,6 +5,7 @@ Complete database design for Lugar, including tables, relationships, and indexes
 ## Overview
 
 Lugar uses **PostgreSQL** with a simple, normalized schema optimized for:
+
 - Fast queries on price, neighborhood, and score
 - JSON storage for flexible feature lists
 - Full history tracking
@@ -429,25 +430,30 @@ alembic history
 ### Why These Choices?
 
 **INTEGER for price/size**:
+
 - Simple, fast comparisons
 - No floating point errors
 - Store cents if needed: `price * 100`
 
 **JSONB for features**:
+
 - Flexible (features vary by listing)
 - Queryable with `@>` operator
 - Indexed with GIN
 - No need for separate `features` table
 
 **TEXT for URLs**:
+
 - No length limit
 - Some URLs can be very long
 
 **TIMESTAMP without timezone**:
+
 - Store all times in UTC
 - Convert to local timezone in application
 
 **VARCHAR with limits**:
+
 - Prevents unexpectedly large values
 - Better database performance
 
@@ -462,6 +468,7 @@ alembic history
 **Solutions**:
 
 1. **Composite Indexes**:
+
    ```sql
    CREATE INDEX idx_neighborhood_price_score
    ON listings(neighborhood, price, ai_score DESC NULLS LAST)
@@ -469,6 +476,7 @@ alembic history
    ```
 
 2. **Partial Indexes**: Index only active listings
+
    ```sql
    CREATE INDEX idx_active_high_score
    ON listings(ai_score DESC)
@@ -476,6 +484,7 @@ alembic history
    ```
 
 3. **Covering Indexes**: Include frequently selected columns
+
    ```sql
    CREATE INDEX idx_listings_search
    ON listings(neighborhood, price)
@@ -489,6 +498,7 @@ alembic history
 **Solutions**:
 
 1. **Batch Inserts**:
+
    ```python
    db.bulk_insert_mappings(Listing, listing_dicts)
    ```
@@ -496,6 +506,7 @@ alembic history
 2. **Disable Triggers** (if any) during bulk import
 
 3. **Use COPY** for very large imports:
+
    ```sql
    COPY listings FROM '/path/to/data.csv' WITH CSV HEADER;
    ```
@@ -513,6 +524,7 @@ alembic history
 3. **Limit Photo URLs**: Store only first 3 photos
 
 4. **Partitioning** (if millions of listings):
+
    ```sql
    CREATE TABLE listings_2025_10 PARTITION OF listings
    FOR VALUES FROM ('2025-10-01') TO ('2025-11-01');
@@ -537,6 +549,7 @@ pg_restore -d lugar backups/lugar_20251025.dump
 **Option 1: PostgreSQL WAL archiving**
 
 **Option 2: Cloud provider automated backups**
+
 - Railway: Automatic daily backups
 - Render: Automatic daily backups
 - AWS RDS: Automated backups with point-in-time recovery

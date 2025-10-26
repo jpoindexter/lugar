@@ -9,11 +9,13 @@ Lugar automatically monitors apartment listing sites every 30 minutes (configura
 ## Supported Sources
 
 ### Idealista (Priority 1)
-**URL:** https://www.idealista.com
+
+**URL:** <https://www.idealista.com>
 
 Most popular property portal in Spain with the most listings.
 
 **What we scrape:**
+
 - Price, size, bedrooms, bathrooms
 - Neighborhood, address (if shown)
 - Features list (elevator, A/C, furnished, etc.)
@@ -22,27 +24,32 @@ Most popular property portal in Spain with the most listings.
 - Posted date
 
 **Challenges:**
+
 - Anti-bot measures (use respectful rate limiting)
 - Some data only on detail pages
 - Address sometimes hidden until contact
 
 ### Fotocasa (Priority 2)
-**URL:** https://www.fotocasa.es
+
+**URL:** <https://www.fotocasa.es>
 
 Second largest portal, often has unique listings.
 
 **What we scrape:**
+
 - Similar data to Idealista
 - Sometimes more photos
 - Different feature naming
 
 **Challenges:**
+
 - Lazy-loaded images
 - Different HTML structure per listing type
 
 ## How Scraping Works
 
 ### 1. Build Search URL
+
 ```python
 # Example Idealista search URL
 https://www.idealista.com/alquiler-viviendas/barcelona-barcelona/
@@ -54,13 +61,16 @@ https://www.idealista.com/alquiler-viviendas/barcelona-barcelona/
 ```
 
 ### 2. Fetch Search Results
+
 - Respect robots.txt
 - Add realistic delays (2-5 seconds between requests)
 - Rotate user agents
 - Follow pagination (up to 5 pages by default)
 
 ### 3. Parse Listings
+
 Extract data from HTML using BeautifulSoup:
+
 ```python
 # Example selectors
 listing_cards = soup.select('.item')
@@ -69,7 +79,9 @@ price = card.select_one('.item-price').text
 ```
 
 ### 4. Check for Duplicates
+
 Before saving:
+
 ```python
 # Check if external_id already exists in database
 existing = db.query(Listing).filter(
@@ -88,6 +100,7 @@ else:
 ```
 
 ### 5. Save to Database
+
 Store in PostgreSQL for AI analysis and notification.
 
 ## Scraper Configuration
@@ -157,6 +170,7 @@ scheduler.start()
 Scrapers handle common failures gracefully:
 
 **Timeouts:**
+
 ```python
 try:
     response = await client.get(url, timeout=30.0)
@@ -166,6 +180,7 @@ except httpx.TimeoutException:
 ```
 
 **Missing Data:**
+
 ```python
 # Don't crash if optional field missing
 bathrooms = card.select_one('.bathrooms')
@@ -173,6 +188,7 @@ listing.bathrooms = int(bathrooms.text) if bathrooms else None
 ```
 
 **Rate Limiting:**
+
 ```python
 if response.status_code == 429:
     logger.warning("Rate limited, backing off")
@@ -196,11 +212,13 @@ GROUP BY source;
 ## Performance
 
 Current performance (typical):
+
 - **Idealista:** ~40 listings in 15 seconds
 - **Fotocasa:** ~30 listings in 12 seconds
 - **Total:** ~70 listings per run
 
 Optimization strategies:
+
 - Concurrent scraping of multiple sources
 - Page fetch parallelization
 - Aggressive caching during development
@@ -212,16 +230,19 @@ See: [Adding Scrapers Guide](../04-development/03-adding-scrapers.md)
 ## Troubleshooting
 
 ### No listings found
+
 1. Check search URL manually in browser
 2. Verify selectors haven't changed (view scraped HTML in `scraped_data/`)
 3. Check for anti-bot blocking (status code 403, CAPTCHA)
 
 ### Scraper crashing
+
 1. Check logs for stack trace
 2. Verify HTML structure hasn't changed
 3. Test with cached HTML (set `use_cache=True`)
 
 ### Duplicates appearing
+
 1. Verify `external_id` extraction is correct
 2. Check deduplication logic
 3. Inspect database for duplicate entries

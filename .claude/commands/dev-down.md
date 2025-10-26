@@ -1,12 +1,14 @@
 Stop the development environment and optionally clean up data.
 
 Parse $ARGUMENTS for flags:
+
 - `--clean` or `--volumes` or `-v` → Remove volumes (deletes all database data)
 - Default: Keep data for next startup
 
 Steps:
 
 1. **Show what will be stopped**:
+
    ```bash
    docker-compose ps
    ```
@@ -14,6 +16,7 @@ Steps:
 2. **Stop services based on flags**:
 
    **If --clean flag:**
+
    ```bash
    # Warn user about data deletion
    echo "⚠️  WARNING: This will delete all database data!"
@@ -26,6 +29,7 @@ Steps:
    ```
 
    **Default (no flags):**
+
    ```bash
    # Stop but keep data
    docker-compose down
@@ -38,6 +42,7 @@ Steps:
 4. **Show cleanup summary**:
 
    **If data kept:**
+
    ```
    ✓ Development environment stopped
 
@@ -52,6 +57,7 @@ Steps:
    ```
 
    **If data removed:**
+
    ```
    ✓ Development environment stopped and cleaned
 
@@ -66,5 +72,6 @@ Steps:
    ```
 
 **Examples:**
+
 - `/dev-down` → Stop services, keep data
 - `/dev-down --clean` → Stop services, delete all data

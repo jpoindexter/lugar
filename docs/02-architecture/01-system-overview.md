@@ -43,9 +43,11 @@ High-level architecture and component relationships for Lugar.
 ## Component Descriptions
 
 ### Web Dashboard (Next.js)
+
 **Purpose**: User interface for browsing and managing apartment listings.
 
 **Responsibilities**:
+
 - Display listings with filters and search
 - User authentication and preferences
 - Interactive chat interface with AI
@@ -55,14 +57,17 @@ High-level architecture and component relationships for Lugar.
 **Technology**: Next.js 14 (App Router), React, TypeScript, Tailwind CSS
 
 **Communication**:
+
 - REST API calls to FastAPI backend
 - Server-side rendering for performance
 - Real-time updates via WebSockets (optional)
 
 ### API Backend (FastAPI)
+
 **Purpose**: Core business logic and data orchestration.
 
 **Responsibilities**:
+
 - RESTful API endpoints for web dashboard
 - Authenticate and authorize requests
 - Process and store listing data
@@ -72,15 +77,18 @@ High-level architecture and component relationships for Lugar.
 **Technology**: Python 3.11+, FastAPI, Pydantic, SQLAlchemy
 
 **Communication**:
+
 - Exposes REST API on port 8000
 - Writes to PostgreSQL
 - Publishes jobs to Redis queue
 - Calls MCP server for AI processing
 
 ### Telegram Bot
+
 **Purpose**: Instant notifications and command interface.
 
 **Responsibilities**:
+
 - Send new listing alerts to group chat
 - Handle commands (/search, /pause, /criteria)
 - Interactive buttons for quick actions
@@ -89,15 +97,18 @@ High-level architecture and component relationships for Lugar.
 **Technology**: Python, python-telegram-bot library
 
 **Communication**:
+
 - Polls Telegram API for messages
 - Reads from PostgreSQL for listing data
 - Calls API backend for actions
 - Sends messages via Telegram API
 
 ### MCP Server (AI Agents)
+
 **Purpose**: AI-powered analysis and decision-making.
 
 **Responsibilities**:
+
 - Smart filtering based on natural language preferences
 - Listing quality analysis (red flags, highlights)
 - Price prediction and market insights
@@ -107,15 +118,18 @@ High-level architecture and component relationships for Lugar.
 **Technology**: Python, Model Context Protocol (MCP), Claude/OpenAI APIs
 
 **Communication**:
+
 - Exposes MCP protocol endpoints
 - Called by API backend for AI tasks
 - Maintains conversation context
 - Caches responses in Redis
 
 ### Scraper Workers
+
 **Purpose**: Background jobs for collecting listing data.
 
 **Responsibilities**:
+
 - Periodically scrape configured listing sources
 - Parse HTML and extract structured data
 - Detect new/updated/removed listings
@@ -125,15 +139,18 @@ High-level architecture and component relationships for Lugar.
 **Technology**: Python, BeautifulSoup4, Playwright, BullMQ
 
 **Communication**:
+
 - Reads job queue from Redis
 - Writes results to PostgreSQL
 - Publishes events for new listings
 - Respects rate limits per source
 
 ### PostgreSQL Database
+
 **Purpose**: Persistent storage for all application data.
 
 **Stores**:
+
 - Listings (current and historical)
 - User accounts and preferences
 - Search criteria and filters
@@ -144,9 +161,11 @@ High-level architecture and component relationships for Lugar.
 **Technology**: PostgreSQL 14+, Prisma ORM
 
 ### Redis
+
 **Purpose**: Caching and job queue management.
 
 **Uses**:
+
 - Cache frequent queries (listing details, user prefs)
 - Job queue for scraper tasks
 - Rate limiting data
@@ -224,16 +243,19 @@ Cloud Provider
 ## Communication Patterns
 
 ### Synchronous (REST)
+
 - Web Dashboard ↔ API Backend
 - Telegram Bot → API Backend (for actions)
 - MCP Server ← API Backend (AI requests)
 
 ### Asynchronous (Jobs)
+
 - Scraper Workers ← Redis Queue
 - Event-driven notifications
 - Background AI analysis
 
 ### Real-time (WebSocket) - Optional
+
 - Live listing updates
 - Chat message streaming
 - Status notifications
@@ -269,11 +291,13 @@ Cloud Provider
 ### Horizontal Scaling
 
 **Can Scale**:
+
 - Web Dashboard (stateless Next.js instances)
 - API Backend (stateless FastAPI instances)
 - Scraper Workers (multiple workers, queue-based)
 
 **Single Instance**:
+
 - Telegram Bot (single bot token)
 - PostgreSQL (primary, with read replicas)
 - Redis (with clustering for high traffic)
@@ -281,17 +305,20 @@ Cloud Provider
 ### Performance Optimization
 
 **Caching Strategy**:
+
 - Listing details: 1 hour
 - Search results: 15 minutes
 - AI responses: 24 hours
 - User sessions: Duration of session
 
 **Database Optimization**:
+
 - Indexes on frequently queried fields
 - Materialized views for analytics
 - Archival of old listings (> 6 months)
 
 **Queue Management**:
+
 - Priority queue for urgent scrapes
 - Rate limiting per source
 - Retry with exponential backoff
@@ -301,18 +328,21 @@ Cloud Provider
 ### Metrics to Track
 
 **Application**:
+
 - Listings scraped per hour
 - AI API costs
 - User engagement metrics
 - Error rates by component
 
 **Infrastructure**:
+
 - API response times
 - Database query performance
 - Redis cache hit rate
 - Worker job processing time
 
 **Business**:
+
 - New listings per day
 - Match rate (listings that meet criteria)
 - Average time to notification
@@ -321,6 +351,7 @@ Cloud Provider
 ### Logging Strategy
 
 **Structured Logs**:
+
 ```json
 {
   "timestamp": "2025-10-25T10:30:00Z",
@@ -335,6 +366,7 @@ Cloud Provider
 ```
 
 **Log Levels**:
+
 - DEBUG: Detailed execution flow
 - INFO: Important events (new listing, user action)
 - WARN: Recoverable errors (retry, fallback)
@@ -345,11 +377,13 @@ Cloud Provider
 ### Backup Strategy
 
 **Database**:
+
 - Automated daily backups
 - Point-in-time recovery
 - Backup retention: 30 days
 
 **Configuration**:
+
 - All config in version control
 - Environment variables documented
 - Secrets in secure vault
@@ -357,16 +391,19 @@ Cloud Provider
 ### Failure Scenarios
 
 **Database Down**:
+
 - API returns cached data
 - New listings queued for later processing
 - Graceful degradation
 
 **AI API Unavailable**:
+
 - Fall back to rule-based filtering
 - Queue AI analysis for retry
 - Continue notifying high-confidence matches
 
 **Scraper Blocked**:
+
 - Switch to backup scraper
 - Alert admins via Telegram
 - Reduce scrape frequency

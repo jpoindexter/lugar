@@ -1,4 +1,5 @@
 # Product Requirements Document (PRD)
+
 # Lugar MVP - Barcelona Apartment Finder
 
 **Version**: 1.0.0
@@ -23,15 +24,18 @@
 ## Product Overview
 
 ### Problem Statement
+
 - Good apartments in Barcelona get rented within hours
 - Checking multiple sites manually is time-consuming
 - Hard to define exact criteria (e.g., "quiet street" isn't a filter option)
 - Both you and your wife need to see the same listings
 
 ### Solution
+
 Automated scraper + AI filtering + Telegram notifications to a shared group chat.
 
 ### Success Criteria
+
 - ✅ Scrapes Idealista and Fotocasa every 15 minutes
 - ✅ AI filters based on preferences (price, size, neighborhood, vibes)
 - ✅ Sends notifications to Telegram group chat within 1 minute of finding match
@@ -46,6 +50,7 @@ Automated scraper + AI filtering + Telegram notifications to a shared group chat
 ### In Scope (Must Have)
 
 **Core Features**:
+
 1. Scrape Idealista every 15 minutes
 2. Scrape Fotocasa every 15 minutes
 3. Store listings in database (dedupe by URL)
@@ -57,6 +62,7 @@ Automated scraper + AI filtering + Telegram notifications to a shared group chat
 ### Out of Scope (Future Versions)
 
 **Not in MVP**:
+
 - ❌ Web dashboard (Telegram only for MVP)
 - ❌ Multiple users/multi-tenant
 - ❌ More than 2 listing sources
@@ -73,12 +79,15 @@ Automated scraper + AI filtering + Telegram notifications to a shared group chat
 ### Priority 1 (Critical)
 
 **US-1: Automated Scraping**
+
 ```
 As a user
 I want the system to automatically check Idealista and Fotocasa every 15 minutes
 So that I don't have to manually refresh listing sites
 ```
+
 **Acceptance Criteria**:
+
 - Scraper runs on schedule (every 15 minutes)
 - Extracts: title, price, size, bedrooms, bathrooms, neighborhood, floor, features, URL, photos
 - Handles pagination (at least first 3 pages of results)
@@ -86,12 +95,15 @@ So that I don't have to manually refresh listing sites
 - Logs scraping activity (success/failures)
 
 **US-2: Smart AI Filtering**
+
 ```
 As a user
 I want AI to understand my preferences like "quiet street" and "good natural light"
 So that I only get notified about apartments that truly match my needs
 ```
+
 **Acceptance Criteria**:
+
 - AI reads my preferences from config file
 - AI scores each new listing (0-100)
 - Only listings scoring > 70 trigger notifications
@@ -99,12 +111,15 @@ So that I only get notified about apartments that truly match my needs
 - Uses Claude API (Haiku tier for cost efficiency)
 
 **US-3: Telegram Notifications**
+
 ```
 As a user
 I want to receive instant Telegram messages when a good apartment is found
 So that I can act quickly before it's rented
 ```
+
 **Acceptance Criteria**:
+
 - Notification includes: photo, price, size, location, key features, URL, AI reasoning
 - Sent to Telegram group chat (both users see it)
 - Includes timestamp showing how recently it was posted
@@ -114,34 +129,43 @@ So that I can act quickly before it's rented
 ### Priority 2 (Important)
 
 **US-4: Pause/Resume Notifications**
+
 ```
 As a user
 I want to pause notifications temporarily (e.g., sleeping, on vacation)
 So that I don't get disturbed at inconvenient times
 ```
+
 **Acceptance Criteria**:
+
 - `/pause` command stops sending notifications
 - `/resume` command resumes notifications
 - Scraping continues in background (doesn't miss listings)
 - Status command shows if paused
 
 **US-5: View Status**
+
 ```
 As a user
 I want to check if the system is working
 So that I know it's actively searching
 ```
+
 **Acceptance Criteria**:
+
 - `/status` command shows: last scrape time, listings found today, current status (running/paused)
 - Bot responds within 2 seconds
 
 **US-6: Mark Listings as Seen**
+
 ```
 As a user
 I want to track which listings I've already seen
 So that I don't get notified about the same apartment twice
 ```
+
 **Acceptance Criteria**:
+
 - Each listing notified only once
 - Database tracks "notified_at" timestamp
 - Optional: `/hide <id>` command to manually hide a listing
@@ -153,6 +177,7 @@ So that I don't get notified about the same apartment twice
 ### Tech Stack
 
 **Backend**:
+
 - **Language**: Python 3.11+
 - **Framework**: FastAPI (API endpoints, if needed later)
 - **Scraping**: BeautifulSoup4 + Requests (or Playwright if JS-heavy)
@@ -162,11 +187,13 @@ So that I don't get notified about the same apartment twice
 - **Telegram**: python-telegram-bot library
 
 **Infrastructure**:
+
 - **Local Development**: Docker Compose
 - **Production**: Railway.app or Render.com (optional for MVP, can run locally)
 - **Cache**: Redis (optional for MVP, can skip)
 
 **Why These Choices**:
+
 - Python: Best for scraping + AI integration
 - FastAPI: Fast, modern, easy to extend
 - PostgreSQL: Reliable, handles structured data well
@@ -213,6 +240,7 @@ lugar/
 ### Data Models
 
 **Listing Model** (PostgreSQL Table):
+
 ```python
 class Listing(Base):
     __tablename__ = "listings"
@@ -273,6 +301,7 @@ class Listing(Base):
 ```
 
 **User Preferences** (JSON Config File):
+
 ```json
 {
   "criteria": {
@@ -319,6 +348,7 @@ class Listing(Base):
 ### Scraper Specifications
 
 **Idealista Scraper**:
+
 ```python
 class IdealistaScraper(BaseScraper):
     BASE_URL = "https://www.idealista.com"
@@ -344,6 +374,7 @@ class IdealistaScraper(BaseScraper):
 ```
 
 **Fotocasa Scraper**:
+
 ```python
 class FotocasaScraper(BaseScraper):
     BASE_URL = "https://www.fotocasa.es"
@@ -353,6 +384,7 @@ class FotocasaScraper(BaseScraper):
 ```
 
 **Scraper Requirements**:
+
 - Respect robots.txt
 - Use realistic User-Agent header
 - Add 2-5 second delay between requests
@@ -364,10 +396,12 @@ class FotocasaScraper(BaseScraper):
 ### AI Filtering Logic
 
 **Input**:
+
 - Listing data (dict from database)
 - User preferences (JSON config)
 
 **Processing**:
+
 1. **Hard Filters** (instant fail):
    - Price out of range
    - Size out of range
@@ -376,6 +410,7 @@ class FotocasaScraper(BaseScraper):
 
 2. **AI Analysis** (if passed hard filters):
    - Send to Claude API with prompt:
+
    ```
    You are an apartment hunting assistant. Review this listing and determine if it matches the user's preferences.
 
@@ -406,6 +441,7 @@ class FotocasaScraper(BaseScraper):
    - Score < 50: Mark as reviewed, don't save
 
 **Output**:
+
 - AI score (0-100)
 - AI reasoning (string)
 - Decision (notify: yes/no)
@@ -445,6 +481,7 @@ React: ❤️ = Save | 👎 = Hide | 🔕 = Mute similar
 ```
 
 **Implementation**:
+
 - Use `python-telegram-bot` library
 - Long polling (no webhook needed for MVP)
 - Send to group chat ID (configured in .env)
@@ -454,6 +491,7 @@ React: ❤️ = Save | 👎 = Hide | 🔕 = Mute similar
 ### Environment Variables
 
 **.env file**:
+
 ```bash
 # Database
 DATABASE_URL=postgresql://user:password@localhost:5432/lugar
@@ -486,6 +524,7 @@ ENVIRONMENT=development
 **Goal**: Set up project structure and basic scraping
 
 **Tasks**:
+
 1. Create project structure
    - Initialize git repo
    - Set up virtual environment
@@ -512,6 +551,7 @@ ENVIRONMENT=development
 **Deliverable**: Can scrape Idealista and save raw data to database
 
 **Test**:
+
 ```bash
 python -m src.scrapers.idealista
 # Should print: "Found 25 listings from Idealista"
@@ -523,6 +563,7 @@ python -m src.scrapers.idealista
 **Goal**: Full scraping functionality for both sites
 
 **Tasks**:
+
 1. Complete Idealista scraper
    - Handle pagination (3 pages)
    - Extract all required fields
@@ -548,6 +589,7 @@ python -m src.scrapers.idealista
 **Deliverable**: Automated scraping working for both sites
 
 **Test**:
+
 ```bash
 python -m src.scheduler
 # Should run forever, scraping every 15 minutes
@@ -559,6 +601,7 @@ python -m src.scheduler
 **Goal**: AI-powered filtering that scores listings
 
 **Tasks**:
+
 1. Create AI filter module
    - Load Claude API client
    - Build prompt template
@@ -582,6 +625,7 @@ python -m src.scheduler
 **Deliverable**: AI accurately scores and explains matches
 
 **Test**:
+
 ```bash
 python -m src.ai.filter --test
 # Should score 10 sample listings
@@ -593,6 +637,7 @@ python -m src.ai.filter --test
 **Goal**: Telegram notifications working end-to-end
 
 **Tasks**:
+
 1. Set up Telegram bot
    - Create bot with @BotFather
    - Get bot token and chat ID
@@ -618,6 +663,7 @@ python -m src.ai.filter --test
 **Deliverable**: Complete end-to-end flow working
 
 **Test**:
+
 ```bash
 # Manually add a high-scoring listing to DB
 # Should receive Telegram notification within 1 minute
@@ -628,6 +674,7 @@ python -m src.ai.filter --test
 **Goal**: Production-ready MVP
 
 **Tasks**:
+
 1. Integration testing
    - Run full system for 24 hours
    - Verify no crashes
@@ -653,6 +700,7 @@ python -m src.ai.filter --test
 **Deliverable**: Stable, production-ready MVP
 
 **Test**:
+
 - Run continuously for 48 hours
 - Check: all features work, no crashes, notifications accurate
 
@@ -694,12 +742,14 @@ python -m src.ai.filter --test
 ## Constraints and Assumptions
 
 ### Constraints
+
 - Budget: Aim for free tier or < $20/month
 - Time: MVP in 2 weeks
 - Users: Just 2 people (no multi-user support needed)
 - Platform: Works on Mac locally (cloud deployment optional)
 
 ### Assumptions
+
 - Idealista and Fotocasa HTML structure remains stable
 - Both sites allow scraping (check robots.txt)
 - Claude Haiku API is sufficient quality
@@ -707,6 +757,7 @@ python -m src.ai.filter --test
 - New listings appear on sites frequently enough (multiple per day)
 
 ### Risks
+
 - **Site changes HTML**: Scraper breaks → Need monitoring and quick fixes
 - **Rate limiting**: Sites block our scraper → Add delays, rotate user agents
 - **AI costs too high**: → Use cheaper model, reduce prompt size, add more hard filters
@@ -717,21 +768,25 @@ python -m src.ai.filter --test
 ## Non-Functional Requirements
 
 ### Performance
+
 - Scraping completes within 2 minutes per site
 - AI analysis completes within 5 seconds per listing
 - Telegram notification sent within 1 minute of match
 
 ### Reliability
+
 - 99% uptime for scraping (occasional failures OK)
 - All errors logged
 - Critical errors send alert to Telegram
 
 ### Security
+
 - API keys in .env (never committed)
 - Database credentials secure
 - No personal data exposed
 
 ### Maintainability
+
 - Code documented (docstrings)
 - Configuration in JSON files (easy to edit)
 - Logs help debug issues
@@ -741,16 +796,19 @@ python -m src.ai.filter --test
 ## Success Metrics
 
 **Week 1 After Launch**:
+
 - [ ] System runs without manual intervention
 - [ ] At least 5 notifications sent
 - [ ] At least 1 notification leads to viewing the apartment
 
 **Month 1**:
+
 - [ ] Successfully find and rent an apartment
 - [ ] Total AI costs < $20
 - [ ] Zero critical bugs or downtime
 
 **Qualitative**:
+
 - Notifications feel relevant (not spammy)
 - Both users trust the system
 - Faster than manual searching
@@ -792,6 +850,7 @@ See [Technical Requirements > Environment Variables](#environment-variables) abo
 ## Handoff to AI Agent
 
 **Implementation Priority Order**:
+
 1. Database setup (Listing model)
 2. Idealista scraper
 3. Fotocasa scraper
@@ -801,6 +860,7 @@ See [Technical Requirements > Environment Variables](#environment-variables) abo
 7. Integration and testing
 
 **Key Files to Create**:
+
 1. `src/database.py` - SQLAlchemy models
 2. `src/scrapers/idealista.py` - Idealista scraper
 3. `src/scrapers/fotocasa.py` - Fotocasa scraper

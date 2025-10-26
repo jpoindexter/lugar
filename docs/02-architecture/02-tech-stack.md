@@ -5,6 +5,7 @@ Detailed breakdown of technologies used in Lugar and the rationale behind each c
 ## Overview
 
 Lugar uses a Python-centric stack optimized for:
+
 - **Scraping** (Python ecosystem is best for web scraping)
 - **AI Integration** (Python has best AI library support)
 - **Cost Efficiency** (free tiers, minimal infrastructure)
@@ -19,6 +20,7 @@ Lugar uses a Python-centric stack optimized for:
 **Purpose**: Core application language
 
 **Why Python**:
+
 - Best ecosystem for web scraping (BeautifulSoup, Playwright, Scrapy)
 - Excellent AI/ML library support (Anthropic, OpenAI SDKs)
 - Rich data processing libraries (pandas, SQLAlchemy)
@@ -26,6 +28,7 @@ Lugar uses a Python-centric stack optimized for:
 - Strong async support (asyncio)
 
 **Alternatives Considered**:
+
 - Node.js: Good for web, but weaker scraping libraries
 - Go: Fast but overkill for MVP, smaller AI ecosystem
 - Ruby: Good scraping, but dying ecosystem
@@ -39,6 +42,7 @@ Lugar uses a Python-centric stack optimized for:
 **Purpose**: Web framework for API endpoints
 
 **Why FastAPI**:
+
 - Extremely fast (Starlette + Pydantic)
 - Automatic OpenAPI documentation
 - Type hints throughout (better IDE support)
@@ -47,6 +51,7 @@ Lugar uses a Python-centric stack optimized for:
 - Easy to extend
 
 **Alternatives Considered**:
+
 - Flask: Simpler but lacks async, type safety
 - Django: Too heavy for our needs, REST not built-in
 - Tornado: Good async but less modern
@@ -60,6 +65,7 @@ Lugar uses a Python-centric stack optimized for:
 **Purpose**: Database ORM
 
 **Why SQLAlchemy**:
+
 - Industry standard for Python ORMs
 - Supports both ORM and raw SQL
 - Good migration story (Alembic)
@@ -68,6 +74,7 @@ Lugar uses a Python-centric stack optimized for:
 - Connection pooling built-in
 
 **Alternatives Considered**:
+
 - Django ORM: Tied to Django framework
 - Peewee: Simpler but less powerful
 - Raw SQL: More control but more boilerplate
@@ -81,6 +88,7 @@ Lugar uses a Python-centric stack optimized for:
 **Purpose**: Primary data store
 
 **Why PostgreSQL**:
+
 - **JSON Support**: Store features, AI responses as JSON
 - **Full-text Search**: Search listing descriptions
 - **Reliability**: ACID compliance, mature
@@ -89,11 +97,13 @@ Lugar uses a Python-centric stack optimized for:
 - **GIS Support**: PostGIS for location queries (future)
 
 **Schema Highlights**:
+
 - Listings table with rich JSON fields
 - Indexes on frequently queried fields
 - Full history tracking (created_at, updated_at)
 
 **Alternatives Considered**:
+
 - SQLite: Too simple, no concurrent writes
 - MySQL: Less JSON support, worse full-text search
 - MongoDB: Overkill, prefer relational for this use case
@@ -105,18 +115,21 @@ Lugar uses a Python-centric stack optimized for:
 **Purpose**: Caching and job queue
 
 **Why Redis**:
+
 - **Fast**: In-memory, microsecond latency
 - **Simple**: Easy key-value operations
 - **Job Queue**: BullMQ for background jobs
 - **Free Tier**: Redis Labs, Upstash
 
 **Used For**:
+
 - Cache listing details (avoid re-scraping)
 - Cache AI responses (save API costs)
 - Job queue for scraping tasks
 - Rate limiting data
 
 **MVP Note**: Redis optional for MVP. Can use:
+
 - APScheduler for scheduling (no separate queue)
 - In-memory dicts for simple caching
 - Add Redis later for production scalability
@@ -130,12 +143,14 @@ Lugar uses a Python-centric stack optimized for:
 **Purpose**: HTTP client and HTML parsing
 
 **Why This Combo**:
+
 - **Requests**: Simple, reliable HTTP library
 - **BeautifulSoup**: Easy HTML parsing with CSS selectors
 - **Mature**: Battle-tested, stable APIs
 - **Lightweight**: No browser overhead
 
 **When to Use**:
+
 - Static HTML sites
 - Sites that don't require JavaScript
 - Fast, simple scraping
@@ -147,12 +162,14 @@ Lugar uses a Python-centric stack optimized for:
 **Purpose**: Browser automation for JavaScript-heavy sites
 
 **Why Playwright**:
+
 - **JavaScript Support**: Renders JS-heavy sites
 - **Headless**: Runs without UI
 - **Cross-browser**: Chrome, Firefox, Safari
 - **Python API**: Official Python bindings
 
 **When to Use**:
+
 - Sites that require JavaScript
 - Sites with dynamic loading
 - Sites with bot detection (can use real browser)
@@ -166,6 +183,7 @@ Lugar uses a Python-centric stack optimized for:
 **Purpose**: Rotate user agents to avoid detection
 
 **Why**:
+
 - Avoids basic bot detection
 - Randomizes user agent strings
 - Updated regularly
@@ -179,6 +197,7 @@ Lugar uses a Python-centric stack optimized for:
 **Purpose**: AI filtering and analysis
 
 **Why Claude**:
+
 - **Quality**: Excellent at nuanced reasoning
 - **Context**: Long context windows (100K+ tokens)
 - **Cost**: Haiku tier is very cheap ($0.25/MTok)
@@ -186,16 +205,19 @@ Lugar uses a Python-centric stack optimized for:
 - **API**: Simple, well-documented
 
 **Model Tiers**:
+
 - **Haiku**: MVP choice ($0.25/$1.25 per MTok in/out)
 - **Sonnet**: Better quality if needed ($3/$15 per MTok)
 - **Opus**: Best quality, expensive ($15/$75 per MTok)
 
 **Typical Usage**:
+
 - 500-1000 tokens per listing analysis
 - ~$0.001-0.002 per listing with Haiku
 - 100 listings/day = $0.10-0.20/day = $3-6/month
 
 **Alternatives Considered**:
+
 - **OpenAI GPT-4**: More expensive, similar quality
 - **GPT-3.5**: Cheaper but lower quality
 - **Local LLMs**: Free but require GPU, slower
@@ -209,6 +231,7 @@ Lugar uses a Python-centric stack optimized for:
 **Purpose**: Telegram Bot API client
 
 **Why Telegram**:
+
 - **Free**: No cost, no limits
 - **Rich Media**: Photos, buttons, formatting
 - **Group Chat**: Both users see messages
@@ -217,17 +240,20 @@ Lugar uses a Python-centric stack optimized for:
 - **API**: Well-documented, easy to use
 
 **Why Not Email**:
+
 - Slower delivery
 - Less rich formatting
 - Poor mobile experience
 - Requires email server setup
 
 **Why Not SMS**:
+
 - Costs money ($0.01-0.10 per message)
 - No photos or buttons
 - Character limits
 
 **Why Not WhatsApp**:
+
 - Unofficial APIs (against TOS)
 - Can get banned
 - More complex setup
@@ -241,18 +267,21 @@ Lugar uses a Python-centric stack optimized for:
 **Purpose**: Schedule scraping jobs
 
 **Why APScheduler**:
+
 - **Simple**: Works without separate queue service
 - **Lightweight**: No Redis/RabbitMQ needed for MVP
 - **Flexible**: Cron, interval, one-time jobs
 - **Pythonic**: Easy to configure
 
 **Alternatives Considered**:
+
 - **Celery**: More powerful but requires message broker
 - **Cron**: OS-level, harder to manage from Python
 - **BullMQ**: Better but requires Redis
 
 **Production Migration**:
 When scaling beyond MVP, migrate to Celery + Redis for:
+
 - Distributed workers
 - Better failure handling
 - Monitoring and observability
@@ -266,6 +295,7 @@ When scaling beyond MVP, migrate to Celery + Redis for:
 **Purpose**: Database migrations
 
 **Why Alembic**:
+
 - **SQLAlchemy Integration**: Works seamlessly
 - **Version Control**: Track schema changes
 - **Up/Down Migrations**: Easy rollbacks
@@ -278,6 +308,7 @@ When scaling beyond MVP, migrate to Celery + Redis for:
 **Purpose**: Data validation and settings management
 
 **Why Pydantic**:
+
 - **Type Safety**: Runtime validation
 - **FastAPI Integration**: Built-in
 - **Settings**: Load and validate env vars
@@ -290,6 +321,7 @@ When scaling beyond MVP, migrate to Celery + Redis for:
 **Purpose**: Testing framework
 
 **Why pytest**:
+
 - **Simple**: Minimal boilerplate
 - **Powerful**: Fixtures, parametrization
 - **Plugins**: Huge ecosystem (pytest-asyncio, pytest-cov)
@@ -302,11 +334,13 @@ When scaling beyond MVP, migrate to Celery + Redis for:
 **Purpose**: Code formatting and linting
 
 **Why Black**:
+
 - **Opinionated**: No config needed
 - **Consistent**: Team agrees by default
 - **Fast**: Formats instantly
 
 **Why Flake8**:
+
 - **Style Checking**: PEP 8 compliance
 - **Error Detection**: Catches common mistakes
 - **Extensible**: Many plugins available
@@ -318,12 +352,14 @@ When scaling beyond MVP, migrate to Celery + Redis for:
 **Purpose**: Containerization
 
 **Why Docker**:
+
 - **Consistency**: Same env everywhere
 - **Easy Setup**: `docker-compose up` and go
 - **Production Ready**: Deploy anywhere
 - **Isolation**: Clean dependencies
 
 **docker-compose**:
+
 - **Multi-service**: Database, app, bot all together
 - **Development**: Quick local setup
 - **CI/CD**: Easy to test and deploy
@@ -337,6 +373,7 @@ When scaling beyond MVP, migrate to Celery + Redis for:
 **Purpose**: Cloud hosting
 
 **Why These Platforms**:
+
 - **Free Tier**: Good for MVP
 - **PostgreSQL Included**: Managed database
 - **Easy Deploy**: Git push to deploy
@@ -355,6 +392,7 @@ When scaling beyond MVP, migrate to Celery + Redis for:
 | Scaling | Easy | Easy |
 
 **Alternative**:
+
 - **Local Only**: Run on Mac, no cloud costs
 
 ---
@@ -366,6 +404,7 @@ When scaling beyond MVP, migrate to Celery + Redis for:
 **Purpose**: Error tracking
 
 **Why Sentry**:
+
 - **Free Tier**: 5K events/month
 - **Detailed Errors**: Stack traces, context
 - **Alerts**: Telegram/email notifications
@@ -380,11 +419,13 @@ When scaling beyond MVP, migrate to Celery + Redis for:
 **Purpose**: Structured logging
 
 **Why structlog**:
+
 - **JSON Logs**: Easy to parse and query
 - **Context**: Add metadata to log entries
 - **Performance**: Fast, async-friendly
 
 **Example Log**:
+
 ```json
 {
   "timestamp": "2025-10-25T10:30:00Z",
@@ -444,24 +485,29 @@ When scaling beyond MVP, migrate to Celery + Redis for:
 As Lugar grows beyond MVP, consider:
 
 **Web Dashboard**:
+
 - Next.js 14 (React + TypeScript)
 - Tailwind CSS for styling
 - shadcn/ui for components
 
 **Real-time Updates**:
+
 - WebSockets (FastAPI supports)
 - Or Server-Sent Events (simpler)
 
 **Mobile App**:
+
 - React Native (reuse web logic)
 - Or Flutter (native performance)
 
 **Advanced AI**:
+
 - Fine-tune models on Barcelona data
 - RAG (Retrieval Augmented Generation) for neighborhood knowledge
 - Computer vision for photo quality analysis
 
 **Analytics**:
+
 - Mixpanel or PostHog for product analytics
 - Custom dashboards with Grafana
 

@@ -3,6 +3,7 @@ Run pre-commit quality checks: format → lint → type check → test.
 This is the comprehensive testing workflow you should run before committing.
 
 Parse $ARGUMENTS:
+
 - Worktree name (optional) - Auto-detect from pwd if omitted
 - `--coverage` flag - Include coverage report
 - `--quick` flag - Skip type checking and run only modified tests
@@ -10,6 +11,7 @@ Parse $ARGUMENTS:
 Steps:
 
 1. **Determine test scope** based on worktree:
+
    ```bash
    # If in scrapers worktree → run scraper tests
    # If in ai-agents → run AI tests
@@ -18,6 +20,7 @@ Steps:
    ```
 
 2. **Step 1: Format code with black**:
+
    ```bash
    echo "╔═══════════════════════════════════╗"
    echo "║  Step 1/4: Formatting Code      ║"
@@ -30,6 +33,7 @@ Steps:
    ```
 
 3. **Step 2: Type check with mypy** (unless --quick):
+
    ```bash
    echo "╔═══════════════════════════════════╗"
    echo "║  Step 2/4: Type Checking        ║"
@@ -41,6 +45,7 @@ Steps:
    ```
 
 4. **Step 3: Lint with flake8**:
+
    ```bash
    echo "╔═══════════════════════════════════╗"
    echo "║  Step 3/4: Linting Code         ║"
@@ -55,6 +60,7 @@ Steps:
    ```
 
 5. **Step 4: Run tests with pytest**:
+
    ```bash
    echo "╔═══════════════════════════════════╗"
    echo "║  Step 4/4: Running Tests        ║"
@@ -84,6 +90,7 @@ Steps:
 6. **Display results summary**:
 
    **If all checks passed:**
+
    ```
    ╔═══════════════════════════════════════════════════════════════╗
    ║                    ✓ ALL CHECKS PASSED                        ║
@@ -103,6 +110,7 @@ Steps:
    ```
 
    **If any checks failed:**
+
    ```
    ╔═══════════════════════════════════════════════════════════════╗
    ║                    ⚠️  CHECKS FAILED                          ║
@@ -127,6 +135,7 @@ Steps:
    ```
 
 7. **If coverage flag was used, show coverage summary**:
+
    ```
    Coverage Report:
    ─────────────────────────────────────
@@ -142,11 +151,13 @@ Steps:
    ```
 
 **Examples:**
+
 - `/test-worktree` → Full quality check (auto-detect worktree)
 - `/test-worktree scrapers --coverage` → Test scrapers with coverage
 - `/test-worktree --quick` → Fast check (skip type checking)
 
 **When to use:**
+
 - Before every commit
 - After making significant changes
 - Before running /ship

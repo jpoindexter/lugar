@@ -47,6 +47,7 @@ docker-compose logs -f
 ```
 
 This starts:
+
 - **PostgreSQL** database (port 5432)
 - **Redis** cache (port 6379)
 - **API** backend (port 8000)
@@ -58,9 +59,10 @@ This starts:
 
 Open your browser to:
 
-**Web Dashboard**: http://localhost:3000
+**Web Dashboard**: <http://localhost:3000>
 
 Default view shows:
+
 - Recent listings
 - Active filters
 - Saved favorites
@@ -130,11 +132,13 @@ Set these in Web Dashboard → Settings → AI Preferences
 ### Bot Not Responding
 
 **Check bot is running:**
+
 ```bash
 docker-compose logs telegram-bot
 ```
 
 **Verify credentials:**
+
 ```bash
 # Test bot token
 curl https://api.telegram.org/bot<YOUR_TOKEN>/getMe
@@ -143,11 +147,13 @@ curl https://api.telegram.org/bot<YOUR_TOKEN>/getMe
 ### No Listings Found
 
 **Manually trigger scrape:**
+
 ```bash
 docker-compose exec api python -m scripts.test_scraper
 ```
 
 **Check scraper logs:**
+
 ```bash
 docker-compose logs scraper-worker
 ```
@@ -155,11 +161,13 @@ docker-compose logs scraper-worker
 ### Database Connection Error
 
 **Ensure PostgreSQL is running:**
+
 ```bash
 docker-compose ps
 ```
 
 **Reset database:**
+
 ```bash
 docker-compose down -v
 docker-compose up -d
@@ -168,6 +176,7 @@ docker-compose up -d
 ### Port Already in Use
 
 **Change ports in docker-compose.yml:**
+
 ```yaml
 web:
   ports:

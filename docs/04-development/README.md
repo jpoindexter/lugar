@@ -135,6 +135,7 @@ Scraper → Database → AI Analysis → Notification
 Recommended: **VS Code** or **PyCharm**
 
 VS Code extensions:
+
 - Python
 - Pylance
 - SQLTools

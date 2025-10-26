@@ -5,6 +5,7 @@ This provides a quick "dashboard" view of the entire parallel development state.
 Steps:
 
 1. **Get list of all worktrees**:
+
    ```bash
    git worktree list
    ```
@@ -13,32 +14,38 @@ Steps:
    Collect the following information:
 
    a. **Current branch**:
+
       ```bash
       git -C <worktree-path> branch --show-current
       ```
 
    b. **Uncommitted changes count**:
+
       ```bash
       git -C <worktree-path> status --porcelain | wc -l
       ```
 
    c. **Commits ahead/behind main**:
+
       ```bash
       git -C <worktree-path> rev-list --left-right --count main...HEAD
       ```
 
    d. **Last commit message**:
+
       ```bash
       git -C <worktree-path> log -1 --oneline
       ```
 
    e. **Test status** (if tests exist):
+
       ```bash
       # Run quick test check (non-blocking)
       pytest --collect-only -q 2>/dev/null && echo "✓" || echo "?"
       ```
 
 3. **Format as table**:
+
    ```
    ╔═══════════════════════════════════════════════════════════════════════════════╗
    ║                      LUGAR WORKTREE STATUS DASHBOARD                           ║
@@ -58,6 +65,7 @@ Steps:
    ```
 
 4. **Highlight worktrees needing attention**:
+
    ```
    ⚠️  Attention needed:
 
@@ -73,6 +81,7 @@ Steps:
    ```
 
 5. **Show helpful next actions**:
+
    ```
    Quick Actions:
    - Sync all worktrees:
@@ -87,9 +96,11 @@ Steps:
    ```
 
 **Examples:**
+
 - `/status-all` → Show status of all worktrees
 
 **When to use:**
+
 - Start of day - see what's in progress
 - Before creating PRs - see which features are ready
 - After pulling main - see which worktrees are behind
@@ -98,5 +109,6 @@ Steps:
 **Time saved:** ~5-7 minutes (vs manually checking each worktree)
 
 **Output customization:**
+
 - Color-coded: Green for clean, Yellow for uncommitted changes, Red for behind main
 - Emoji indicators: ✓ (clean), ⚠️ (needs attention), 🔴 (conflicts)

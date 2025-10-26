@@ -5,7 +5,9 @@ Overview of Lugar's key features.
 ## Core Features
 
 ### 1. Multi-Source Scraping
+
 Automatically monitor multiple apartment listing sites:
+
 - **Idealista** - Largest property portal in Spain
 - **Fotocasa** - Popular alternative listing site
 - **Extensible** - Easy to add new sources
@@ -13,7 +15,9 @@ Automatically monitor multiple apartment listing sites:
 See: [Scrapers Documentation](./01-scrapers.md)
 
 ### 2. AI-Powered Filtering
+
 Intelligent filtering that understands natural language:
+
 - "Must have a balcony or terrace"
 - "Prefer quiet streets away from main roads"
 - "Close to metro stations"
@@ -23,7 +27,9 @@ AI assigns scores (0-100) to each listing based on your criteria.
 See: [AI Agents Documentation](./02-ai-agents.md)
 
 ### 3. Instant Telegram Notifications
+
 Get notified immediately when matching listings appear:
+
 - Rich formatted messages with all key details
 - Photos from listings
 - Direct links to listing pages
@@ -32,13 +38,17 @@ Get notified immediately when matching listings appear:
 See: [Telegram Bot Documentation](./03-telegram-bot.md)
 
 ### 4. Smart Deduplication
+
 Automatically detects and filters out:
+
 - Duplicate listings across sites
 - Re-posted listings
 - Updated listings (shows what changed)
 
 ### 5. Historical Tracking
+
 Track listings over time:
+
 - Price changes
 - Days on market
 - When first seen
@@ -47,6 +57,7 @@ Track listings over time:
 ## Planned Features
 
 ### Web Dashboard (Future)
+
 - Browse all listings in one place
 - Filter and sort by any criteria
 - Save favorites
@@ -56,13 +67,17 @@ Track listings over time:
 See: [Web Dashboard Documentation](./04-web-dashboard.md)
 
 ### Price Prediction (Future)
+
 ML model to predict:
+
 - Fair market price for listing
 - Likelihood of price drops
 - Negotiation potential
 
 ### Neighborhood Intelligence (Future)
+
 Augment listings with:
+
 - Walk scores
 - Metro accessibility
 - Nearby amenities (parks, supermarkets, etc.)

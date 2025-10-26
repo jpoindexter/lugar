@@ -3,11 +3,13 @@ Safely merge feature branch to main with testing and validation.
 This command ensures features are properly tested and merged without breaking main.
 
 Parse $ARGUMENTS:
+
 - Worktree name (required): database, scrapers, ai-agents, telegram-bot
 
 Steps:
 
 1. **Pre-merge validation**:
+
    ```bash
    echo "╔═══════════════════════════════════════════════════════════════╗"
    echo "║            FEATURE MERGE - Pre-flight Checks               ║"
@@ -25,6 +27,7 @@ Steps:
    ```
 
 2. **Ensure we're on main branch in main worktree**:
+
    ```bash
    # Navigate to main repository (not worktree)
    cd /Users/jasonpoindexter/Documents/GitHub/lugar
@@ -34,12 +37,14 @@ Steps:
    ```
 
 3. **Pull latest main** (ensure we're up-to-date):
+
    ```bash
    echo "Pulling latest main..."
    git pull origin main
    ```
 
 4. **Show what will be merged**:
+
    ```bash
    FEATURE_BRANCH="feature/$WORKTREE_NAME"
 
@@ -57,6 +62,7 @@ Steps:
    ```
 
 5. **Merge with --no-ff** (create merge commit):
+
    ```bash
    echo "Merging $FEATURE_BRANCH into main..."
 
@@ -70,6 +76,7 @@ Steps:
    ```
 
 6. **Handle conflicts** (if any):
+
    ```bash
    if git status | grep -q "Unmerged paths"; then
      echo "╔═══════════════════════════════════════════════════════════════╗"
@@ -93,6 +100,7 @@ Steps:
    ```
 
 7. **Run full test suite** (critical - ensure merge didn't break anything):
+
    ```bash
    echo "╔═══════════════════════════════════════════════════════════════╗"
    echo "║              Running Full Test Suite                        ║"
@@ -127,6 +135,7 @@ Steps:
    ```
 
 8. **Push to main** (if tests passed):
+
    ```bash
    echo "╔═══════════════════════════════════════════════════════════════╗"
    echo "║                Pushing to origin/main                        ║"
@@ -136,6 +145,7 @@ Steps:
    ```
 
 9. **Optionally delete remote feature branch**:
+
    ```bash
    echo ""
    echo "Delete remote feature branch? (y/N)"
@@ -148,6 +158,7 @@ Steps:
    ```
 
 10. **Display success summary**:
+
     ```
     ╔═══════════════════════════════════════════════════════════════╗
     ║              ✓ FEATURE MERGED SUCCESSFULLY                    ║
@@ -169,15 +180,18 @@ Steps:
     ```
 
 **Examples:**
+
 - `/merge-feature scrapers` → Merge scrapers feature to main
 - `/merge-feature database` → Merge database feature to main
 
 **When to use:**
+
 - After PR is approved
 - Feature is complete and tested
 - Ready to integrate into main branch
 
 **Safety features:**
+
 - Tests must pass before pushing
 - Creates merge commit (preserves history)
 - Aborts on conflicts

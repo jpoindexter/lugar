@@ -3,6 +3,7 @@ Create a conventional commit: $ARGUMENTS
 Steps:
 
 1. **Analyze staged changes**:
+
    ```bash
    git status
    git diff --cached --name-only
@@ -26,6 +27,7 @@ Steps:
      - Docs only → "docs"
 
 4. **Build commit message**:
+
    ```
    <type>(<scope>): <description>
 
@@ -37,6 +39,7 @@ Steps:
 5. **Show preview** and ask for confirmation
 
 6. **Execute commit**:
+
    ```bash
    git commit -m "$(cat <<'EOF'
    <formatted message>
@@ -50,6 +53,7 @@ Steps:
    - If no tests for changed code: "Consider adding tests"
 
 Examples:
+
 - `/commit-lugar add fotocasa scraper` → `feat(scraper): add fotocasa scraper`
 - `/commit-lugar fix price parsing bug` → `fix(scraper): fix price parsing bug`
 - `/commit-lugar update AI prompts` → `feat(ai): update AI prompts`

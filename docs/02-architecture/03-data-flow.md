@@ -59,6 +59,7 @@ Data flows through Lugar in several key pipelines:
 ### Detailed Steps
 
 **Step 1: Scheduler Triggers Scrape**
+
 ```python
 # Every 15 minutes
 scheduler.add_job(
@@ -69,6 +70,7 @@ scheduler.add_job(
 ```
 
 **Step 2: Scraper Fetches HTML**
+
 ```python
 response = requests.get(
     url,
@@ -79,6 +81,7 @@ html = response.text
 ```
 
 **Step 3: Parse Listings**
+
 ```python
 soup = BeautifulSoup(html, 'lxml')
 listings = soup.select('article.item')
@@ -93,6 +96,7 @@ for listing in listings:
 ```
 
 **Step 4: Validate and Clean**
+
 ```python
 # Remove incomplete listings
 if not data.get('price') or not data.get('url'):
@@ -106,6 +110,7 @@ data['neighborhood'] = normalize_neighborhood(data['neighborhood'])
 ```
 
 **Step 5: Deduplicate**
+
 ```python
 # Check if listing already exists
 existing = db.query(Listing).filter_by(url=data['url']).first()
@@ -121,6 +126,7 @@ db.add(listing)
 ```
 
 **Step 6: Emit Event**
+
 ```python
 # Publish event for new listing
 events.publish('new_listing', listing_id=listing.id)
@@ -129,6 +135,7 @@ events.publish('new_listing', listing_id=listing.id)
 ### Error Handling
 
 **Network Errors**:
+
 ```python
 try:
     response = requests.get(url, timeout=30)
@@ -141,6 +148,7 @@ except requests.ConnectionError:
 ```
 
 **Parsing Errors**:
+
 ```python
 try:
     price = extract_price(listing)
@@ -151,6 +159,7 @@ except (AttributeError, ValueError) as e:
 ```
 
 **Rate Limiting**:
+
 ```python
 if response.status_code == 429:
     # Wait and retry
@@ -218,6 +227,7 @@ if response.status_code == 429:
 ### Detailed Steps
 
 **Step 1: Listen for New Listings**
+
 ```python
 @events.on('new_listing')
 def analyze_listing(listing_id):
@@ -226,6 +236,7 @@ def analyze_listing(listing_id):
 ```
 
 **Step 2: Apply Hard Filters**
+
 ```python
 preferences = load_preferences()
 
@@ -249,6 +260,7 @@ if 'ground_floor' in listing.features and 'ground_floor' in preferences.deal_bre
 ```
 
 **Step 3: Build AI Prompt**
+
 ```python
 prompt = f"""
 You are an apartment hunting assistant for Barcelona.
@@ -279,6 +291,7 @@ Analyze this listing and respond with JSON:
 ```
 
 **Step 4: Call Claude API**
+
 ```python
 response = anthropic.messages.create(
     model="claude-3-haiku-20240307",
@@ -291,6 +304,7 @@ ai_response = json.loads(response.content[0].text)
 ```
 
 **Step 5: Save Results**
+
 ```python
 listing.ai_score = ai_response['score']
 listing.ai_reasoning = ai_response['reasoning']
@@ -302,6 +316,7 @@ db.commit()
 ```
 
 **Step 6: Trigger Notification**
+
 ```python
 if listing.ai_score >= preferences.notification_preferences.min_score_to_notify:
     events.publish('notify_listing', listing_id=listing.id)
@@ -383,6 +398,7 @@ redis.setex(cache_key, 86400, json.dumps(result))
 ### Detailed Steps
 
 **Step 1: Check Notification Status**
+
 ```python
 @events.on('notify_listing')
 def send_notification(listing_id):
@@ -401,6 +417,7 @@ def send_notification(listing_id):
 ```
 
 **Step 2: Format Message**
+
 ```python
 listing = db.query(Listing).get(listing_id)
 
@@ -428,6 +445,7 @@ message = f"""
 ```
 
 **Step 3: Send to Telegram**
+
 ```python
 # Send photo with caption
 bot.send_photo(
@@ -440,6 +458,7 @@ bot.send_photo(
 ```
 
 **Step 4: Mark as Notified**
+
 ```python
 listing.notified_at = datetime.utcnow()
 db.commit()
@@ -450,6 +469,7 @@ log.info("Notification sent", listing_id=listing.id, score=listing.ai_score)
 ### Error Handling
 
 **Photo Download Fails**:
+
 ```python
 try:
     photo_url = listing.main_photo_url
@@ -462,6 +482,7 @@ except Exception:
 ```
 
 **Telegram API Error**:
+
 ```python
 try:
     bot.send_photo(...)
@@ -568,12 +589,14 @@ Monitoring: Idealista, Fotocasa
 ### What Gets Saved
 
 **Listings Table**:
+
 - All scraped listing data
 - AI scores and reasoning
 - Notification status
 - Timestamps (created, updated, notified)
 
 **Logs** (Optional):
+
 - Scraping activity
 - AI API calls and costs
 - Notification history
@@ -607,6 +630,7 @@ Monitoring: Idealista, Fotocasa
 ```
 
 **Cleanup Job**:
+
 ```python
 @scheduler.scheduled_job('cron', day_of_week='sun', hour=2)
 def cleanup_old_listings():
@@ -640,16 +664,19 @@ def cleanup_old_listings():
 ### Optimizations
 
 **Scraping**:
+
 - Async requests (scrape multiple pages in parallel)
 - Connection pooling
 - Respect rate limits
 
 **AI**:
+
 - Cache similar listings
 - Batch process when possible
 - Use hard filters first
 
 **Database**:
+
 - Indexes on frequently queried fields
 - Limit query results
 - Archive old listings

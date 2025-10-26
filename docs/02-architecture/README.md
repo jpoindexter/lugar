@@ -17,15 +17,19 @@ All components communicate through a shared database and Redis cache.
 ## Documentation
 
 ### [System Overview](./01-system-overview.md)
+
 High-level architecture, component relationships, and data flow.
 
 ### [Tech Stack](./02-tech-stack.md)
+
 Detailed breakdown of technologies used and why each was chosen.
 
 ### [Data Flow](./03-data-flow.md)
+
 How data moves through the system, from scraping to user notification.
 
 ### [Database Schema](./04-database-schema.md)
+
 Complete database design, relationships, and indexes.
 
 ## Key Design Decisions
@@ -33,20 +37,24 @@ Complete database design, relationships, and indexes.
 ### Why This Architecture?
 
 **Modularity**
+
 - Each component can be developed, tested, and deployed independently
 - Easy to swap out pieces (e.g., change from Telegram to Discord)
 
 **Scalability**
+
 - Background workers can scale horizontally
 - Web and API can be deployed separately
 - Caching reduces database load
 
 **Cost Efficiency**
+
 - Runs on free tiers initially
 - Pay only for what you use (AI API calls)
 - Can run entirely locally or in cloud
 
 **Developer Experience**
+
 - Hot reload in development
 - Clear boundaries between components
 - Type-safe APIs with OpenAPI/Prisma
@@ -54,6 +62,7 @@ Complete database design, relationships, and indexes.
 ## Architecture Diagrams
 
 See [System Overview](./01-system-overview.md) for:
+
 - Component diagram
 - Deployment diagram
 - Data flow diagram

@@ -5,6 +5,7 @@ This is the most thorough quality check - run before important commits or PRs.
 Steps:
 
 1. **Display check overview**:
+
    ```bash
    echo "╔═══════════════════════════════════════════════════════════════╗"
    echo "║          PRE-COMMIT QUALITY CHECKS                            ║"
@@ -20,6 +21,7 @@ Steps:
    ```
 
 2. **Check 1: Code Formatting**:
+
    ```bash
    echo "═══════════════════════════════════════════════════════════════"
    echo "CHECK 1/4: Code Formatting (black)"
@@ -41,6 +43,7 @@ Steps:
    ```
 
 3. **Check 2: Linting**:
+
    ```bash
    echo ""
    echo "═══════════════════════════════════════════════════════════════"
@@ -59,6 +62,7 @@ Steps:
    ```
 
 4. **Check 3: Type Checking**:
+
    ```bash
    echo ""
    echo "═══════════════════════════════════════════════════════════════"
@@ -77,6 +81,7 @@ Steps:
    ```
 
 5. **Check 4: Tests + Coverage**:
+
    ```bash
    echo ""
    echo "═══════════════════════════════════════════════════════════════"
@@ -115,6 +120,7 @@ Steps:
    ```
 
 6. **Generate combined report**:
+
    ```bash
    echo ""
    echo "╔═══════════════════════════════════════════════════════════════╗"
@@ -140,6 +146,7 @@ Steps:
    ```
 
 7. **Display final verdict**:
+
    ```bash
    echo ""
    echo "─────────────────────────────────────────────────────────────────"
@@ -204,9 +211,11 @@ Steps:
    ```
 
 **Examples:**
+
 - `/pre-commit-check` → Run all quality checks
 
 **When to use:**
+
 - Before creating a PR
 - Before important commits
 - After major refactoring
@@ -214,22 +223,26 @@ Steps:
 - Before merging to main
 
 **Checks performed:**
+
 1. **Formatting (black)** - Auto-fixes if needed
 2. **Linting (flake8)** - Style violations, unused imports, etc.
 3. **Type Checking (mypy)** - Type hint validation
 4. **Tests (pytest)** - Full test suite with coverage
 
 **Quality gates:**
+
 - All tests must pass
 - No linting errors
 - No type errors
 - Coverage should be ≥80%
 
 **Output files:**
+
 - `htmlcov/index.html` - Coverage report (viewable in browser)
 
 **Time saved:** ~5 minutes per check (all checks in one command vs running separately)
 
 **Difference from /test-worktree:**
+
 - `/test-worktree` - Quick checks for specific worktree
 - `/pre-commit-check` - Comprehensive checks for entire codebase

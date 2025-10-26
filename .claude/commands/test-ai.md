@@ -1,6 +1,7 @@
 Test the AI agent: $ARGUMENTS
 
 Parse the arguments to determine:
+
 - Agent type: "filter" or "analyze" (first word)
 - Listing ID: optional numeric ID (second word)
 

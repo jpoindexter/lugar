@@ -3,12 +3,14 @@ Complete feature delivery workflow: format → test → commit → push → crea
 This is the most comprehensive workflow command, automating the entire feature delivery process.
 
 Parse $ARGUMENTS for worktree name (optional):
+
 - If provided: Use specified worktree (database, scrapers, ai-agents, telegram-bot)
 - If omitted: Auto-detect from current working directory
 
 Steps:
 
 1. **Determine worktree context**:
+
    ```bash
    # Get current directory
    pwd
@@ -24,12 +26,14 @@ Steps:
    - Verify tests exist for modified code
 
 3. **Format code**:
+
    ```bash
    echo "Step 1/7: Formatting code..."
    black src/ tests/
    ```
 
 4. **Run tests on relevant scope**:
+
    ```bash
    echo "Step 2/7: Running tests..."
 
@@ -46,12 +50,14 @@ Steps:
    ```
 
 5. **Stage all changes**:
+
    ```bash
    echo "Step 3/7: Staging changes..."
    git add .
    ```
 
 6. **Create conventional commit**:
+
    ```bash
    echo "Step 4/7: Creating commit..."
 
@@ -66,6 +72,7 @@ Steps:
    Prompt user for commit message if not provided in $ARGUMENTS.
 
 7. **Push to remote**:
+
    ```bash
    echo "Step 5/7: Pushing to remote..."
 
@@ -77,6 +84,7 @@ Steps:
    ```
 
 8. **Create GitHub PR**:
+
    ```bash
    echo "Step 6/7: Creating pull request..."
 
@@ -103,6 +111,7 @@ Steps:
    ```
 
 9. **Display success summary**:
+
    ```
    ✓ Feature shipped successfully!
 
@@ -119,10 +128,12 @@ Steps:
    ```
 
 **Examples:**
+
 - `/ship scrapers` → Ship scrapers feature
 - `/ship` → Auto-detect worktree from pwd and ship
 
 **When to use:**
+
 - Feature is ready for review
 - Tests are passing
 - Want to create PR in one command

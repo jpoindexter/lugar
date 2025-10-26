@@ -20,6 +20,7 @@ mypy src/
 ```
 
 Install linting tools:
+
 ```bash
 pip install black flake8 mypy isort
 ```
@@ -27,6 +28,7 @@ pip install black flake8 mypy isort
 ### Configuration
 
 **pyproject.toml:**
+
 ```toml
 [tool.black]
 line-length = 100
@@ -45,6 +47,7 @@ warn_unused_configs = true
 ## Naming Conventions
 
 ### Variables and Functions
+
 ```python
 # snake_case for variables and functions
 listing_price = 1200
@@ -57,6 +60,7 @@ SCRAPE_INTERVAL_SECONDS = 1800
 ```
 
 ### Classes
+
 ```python
 # PascalCase for classes
 class IdealistaScraper:
@@ -67,6 +71,7 @@ class FilterAgent:
 ```
 
 ### Files and Modules
+
 ```python
 # snake_case for file names
 # src/scrapers/idealista.py
@@ -74,6 +79,7 @@ class FilterAgent:
 ```
 
 ### Private Methods
+
 ```python
 class Scraper:
     def scrape(self):  # Public method

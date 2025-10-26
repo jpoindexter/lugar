@@ -7,6 +7,7 @@ Parse $ARGUMENTS for commit message.
 Steps:
 
 1. **Quick validation**:
+
    ```bash
    # Check there are changes to commit
    if ! git status --porcelain | grep -q .; then
@@ -16,12 +17,14 @@ Steps:
    ```
 
 2. **Format code** (quick pass):
+
    ```bash
    echo "Formatting code..."
    black src/ tests/ --quiet
    ```
 
 3. **Quick lint check** (don't block on minor issues):
+
    ```bash
    echo "Running quick lint check..."
 
@@ -34,11 +37,13 @@ Steps:
    ```
 
 4. **Stage all changes**:
+
    ```bash
    git add .
    ```
 
 5. **Determine commit type and scope from message**:
+
    ```bash
    MESSAGE="$ARGUMENTS"
 
@@ -83,6 +88,7 @@ Steps:
    ```
 
 6. **Create commit**:
+
    ```bash
    git commit -m "$(cat <<EOF
    $FULL_MESSAGE
@@ -95,6 +101,7 @@ Steps:
    ```
 
 7. **Push to current branch**:
+
    ```bash
    BRANCH=$(git branch --show-current)
 
@@ -103,6 +110,7 @@ Steps:
    ```
 
 8. **Display success message**:
+
    ```
    ✓ Quick commit successful!
 
@@ -122,11 +130,13 @@ Steps:
    ```
 
 **Examples:**
+
 - `/quick-commit update readme` → `docs: update readme`
 - `/quick-commit fix typo in config` → `config: fix typo in config`
 - `/quick-commit feat(scraper): add rate limiting` → Uses provided format
 
 **When to use:**
+
 - Documentation updates
 - Config file tweaks
 - Minor bug fixes
@@ -135,6 +145,7 @@ Steps:
 - Small refactoring
 
 **When NOT to use:**
+
 - New features (use /ship)
 - Breaking changes (use /ship + PR)
 - Database migrations (use /ship)

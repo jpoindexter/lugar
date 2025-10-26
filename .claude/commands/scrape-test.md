@@ -1,6 +1,7 @@
 Manually test scraper: $ARGUMENTS
 
 Parse arguments:
+
 - Scraper name: "idealista", "fotocasa", or "all"
 - Flags: --verbose (detailed output), --limit N (max listings), --save (write to DB), --dry-run (don't save)
 
@@ -11,6 +12,7 @@ Steps:
    - OR activate venv and run locally
 
 2. **Import and initialize scraper(s)**:
+
    ```python
    from src.scrapers.idealista import IdealistaScraper
    from src.scrapers.manager import ScraperManager
@@ -23,6 +25,7 @@ Steps:
    - Prepare database session if --save flag
 
 4. **Execute scraping**:
+
    ```python
    async def test_scrape():
        scraper = IdealistaScraper()  # or loop through all

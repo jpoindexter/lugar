@@ -46,11 +46,18 @@ colorlog==6.8.0                  # NEW: Colored console logs
 pytest==7.4.4
 pytest-asyncio==0.23.4
 pytest-cov==4.1.0
-pytest-mock==3.12.0              # NEW: Mocking support
-pytest-timeout==2.2.0            # NEW: Test timeouts
-responses==0.25.0                # NEW: Mock HTTP responses
-factory-boy==3.3.0               # NEW: Test data factories
-faker==22.0.0                    # NEW: Fake data generation
+pytest-mock==3.12.0              # Mocking support
+pytest-timeout==2.2.0            # Test timeouts
+pytest-docker==2.0.0             # Docker fixtures for pytest
+responses==0.25.0                # Mock HTTP responses (for requests library)
+factory-boy==3.3.0               # Test data factories
+faker==22.0.0                    # Fake data generation
+
+# Testing - HTTP Mocking & Recording (for httpx-based scrapers)
+vcrpy==6.0.2                     # Record/replay HTTP interactions
+pytest-recording==0.13.2         # pytest integration for VCR.py
+respx==0.21.1                    # httpx-specific async mocking
+freezegun==1.4.0                 # Time mocking for APScheduler tests
 
 # Development Tools
 ruff==0.8.4                      # Modern linter & formatter (replaces black, flake8, isort)

@@ -11,6 +11,7 @@ The Telegram bot is your primary interface to Lugar. It sends instant notificati
 See: [Telegram Setup Guide](../07-guides/01-telegram-setup.md) for detailed instructions.
 
 **Quick version:**
+
 1. Create bot with @BotFather
 2. Create private group with you + your wife
 3. Add bot to group
@@ -79,6 +80,7 @@ Now: €1,100/month (-8%)
 ## Commands
 
 ### `/start`
+
 Initialize the bot and see welcome message.
 
 ```
@@ -107,6 +109,7 @@ Commands:
 ```
 
 ### `/status`
+
 Check if system is running and last scrape time.
 
 ```
@@ -123,6 +126,7 @@ Next scrape: in 27 minutes
 ```
 
 ### `/pause [duration]`
+
 Temporarily pause notifications.
 
 ```
@@ -145,6 +149,7 @@ Use /resume when you're ready.
 ```
 
 ### `/resume`
+
 Resume notifications after pausing.
 
 ```
@@ -156,6 +161,7 @@ You'll now receive alerts for new matches.
 ```
 
 ### `/criteria`
+
 View your current search criteria.
 
 ```
@@ -187,6 +193,7 @@ Notification threshold: 70/100
 ```
 
 ### `/stats`
+
 See today's statistics.
 
 ```
@@ -209,6 +216,7 @@ Best match: 92/100 (Carrer Aragó)
 ```
 
 ### `/recent [count]`
+
 Show recent listings (matched or all).
 
 ```
@@ -226,6 +234,7 @@ Bot: 📋 **Last 5 Matches**
 ```
 
 ### `/search [query]`
+
 Search listings with natural language.
 
 ```
@@ -245,6 +254,7 @@ Bot: 🔍 Found 4 listings with balcony under €1,200:
 ```
 
 ### `/ask [question]`
+
 Ask AI questions about listings.
 
 ```
@@ -260,6 +270,7 @@ Would you like details on any of these?
 ```
 
 ### `/favorite [listing_id]`
+
 Mark a listing as favorite.
 
 ```
@@ -273,6 +284,7 @@ View all favorites: /favorites
 ```
 
 ### `/favorites`
+
 List all favorited listings.
 
 ```
@@ -291,14 +303,17 @@ Bot: ⭐ **Your Favorites** (3)
 ```
 
 ### `/help`
+
 Show all available commands.
 
 ## Group Chat Features
 
 ### Everyone Gets Notified
+
 When bot sends to group, both you and your wife receive notification.
 
 ### Discuss Listings
+
 ```
 Bot: 🏠 New Match Found! €1,150 | Eixample...
 
@@ -312,6 +327,7 @@ Bot: [You can /hide idealista_12345 to stop seeing it]
 ```
 
 ### Reply to Bot
+
 ```
 You: @lugar_bot what's wrong with the €800 listing?
 
@@ -381,6 +397,7 @@ Set up webhooks to trigger external actions:
 ```
 
 Payload example:
+
 ```json
 {
   "event": "new_match",
@@ -396,18 +413,21 @@ Payload example:
 ## Troubleshooting
 
 ### Bot not responding
+
 1. Check bot is added to group
 2. Verify `TELEGRAM_BOT_TOKEN` in `.env`
 3. Check logs: `tail -f logs/telegram.log`
 4. Restart bot: `docker restart lugar-telegram`
 
 ### Not receiving notifications
+
 1. Check `/status` - is system running?
 2. Check notification threshold (maybe too high)
 3. Check quiet hours settings
 4. Verify chat ID is correct
 
 ### Duplicate notifications
+
 1. Check if bot is in multiple chats
 2. Verify deduplication is working
 3. Check database for duplicate listings

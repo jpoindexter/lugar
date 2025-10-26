@@ -5,6 +5,7 @@ How Lugar uses AI to filter and analyze apartment listings.
 ## Overview
 
 Lugar uses Claude (Anthropic) and optionally GPT-4 to:
+
 1. **Filter** listings based on natural language criteria
 2. **Analyze** listings for red flags and insights
 3. **Answer** questions about listings via chat
@@ -16,10 +17,12 @@ Scores each listing (0-100) based on how well it matches your criteria.
 ### How It Works
 
 **Input:**
+
 - Listing details (price, size, description, features)
 - Your search criteria (from `config/preferences.json`)
 
 **Output:**
+
 - Score (0-100)
 - Reasoning explaining the score
 
@@ -48,6 +51,7 @@ Scores each listing (0-100) based on how well it matches your criteria.
 ```
 
 **AI Response:**
+
 ```json
 {
   "score": 85,
@@ -83,6 +87,7 @@ Provides deep insights on individual listings.
 ### What It Analyzes
 
 **Red Flags:**
+
 - Suspiciously low price for area
 - Vague description
 - "Contact for price" (hidden costs)
@@ -91,6 +96,7 @@ Provides deep insights on individual listings.
 - Multiple overlapping rental periods
 
 **Price Assessment:**
+
 ```
 This listing is priced at €16.91/m², which is:
 - 8% below average for Eixample (€18.50/m²)
@@ -99,6 +105,7 @@ This listing is priced at €16.91/m², which is:
 ```
 
 **Neighborhood Intel:**
+
 ```
 Eixample, Carrer de Aragó:
 - Excellent metro access (3 stations within 5min walk)
@@ -109,6 +116,7 @@ Eixample, Carrer de Aragó:
 ```
 
 **Listing Quality:**
+
 - Number and quality of photos
 - Description completeness
 - Verified landlord vs agency
@@ -119,6 +127,7 @@ Eixample, Carrer de Aragó:
 **Input:** Listing for €950, 55m², Gràcia
 
 **Output:**
+
 ```
 🟢 RECOMMENDED
 
@@ -224,12 +233,14 @@ async def score_with_cache(cache_key: str, listing, criteria):
 ### Free Tier Strategy
 
 **Start Free:**
+
 1. Use Claude Haiku (cheapest)
 2. Batch requests (score multiple listings at once)
 3. Cache aggressively
 4. Only analyze listings above basic threshold
 
 **Estimated Costs (with Claude Haiku):**
+
 - Filter 100 listings: ~$0.05
 - Deep analysis 10 listings: ~$0.02
 - Chat (20 messages): ~$0.01
@@ -270,16 +281,19 @@ print(f'Estimated cost: ${stats.estimated_cost:.2f}')
 ## Limitations
 
 **AI can get things wrong:**
+
 - Price assessment depends on data quality
 - Neighborhood info may be outdated
 - Red flags are suggestions, not guarantees
 - Always verify important details yourself
 
 **Rate Limits:**
+
 - Claude: 50 requests/min (tier 1)
 - OpenAI: 60 requests/min (free tier)
 
 **Privacy:**
+
 - Listing data sent to AI provider
 - No personal data included in prompts
 - Providers may use data for training (check TOS)

@@ -74,21 +74,25 @@ See [Architecture Documentation](./docs/02-architecture/README.md) for details.
 📚 **[Complete Documentation](./docs/README.md)**
 
 ### Getting Started
+
 - [Quick Start](./docs/01-getting-started/01-quick-start.md) - Get running in 5 minutes
 - [Installation](./docs/01-getting-started/02-installation.md) - Detailed setup guide
 - [Configuration](./docs/01-getting-started/03-configuration.md) - Customize your search
 
 ### Core Concepts
+
 - [System Architecture](./docs/02-architecture/01-system-overview.md)
 - [How AI Filtering Works](./docs/03-features/02-ai-agents.md)
 - [Telegram Bot Commands](./docs/06-api-reference/02-telegram-commands.md)
 
 ### Development
+
 - [Project Structure](./docs/04-development/02-project-structure.md)
 - [Adding New Scrapers](./docs/04-development/03-adding-scrapers.md)
 - [Testing Guide](./docs/04-development/04-testing.md)
 
 ### Deployment
+
 - [Docker Deployment](./docs/05-deployment/01-docker.md)
 - [Railway Setup](./docs/05-deployment/02-railway.md)
 - [Environment Variables](./docs/05-deployment/04-environment-variables.md)
@@ -222,6 +226,7 @@ python -m src.telegram.bot
 ## Cost
 
 **Free Tier Usage**:
+
 - Scraping: Free
 - Database: Free (PostgreSQL locally or Railway free tier)
 - Telegram: Free
@@ -350,12 +355,14 @@ More help: [Troubleshooting Guide](./docs/01-getting-started/01-quick-start.md#t
 ## Roadmap
 
 **MVP (Current)**:
+
 - ✅ Scrape Idealista and Fotocasa
 - ✅ AI filtering with Claude
 - ✅ Telegram notifications
 - ✅ Basic commands
 
 **v2.0 (Future)**:
+
 - [ ] Web dashboard for browsing listings
 - [ ] Chat interface with AI
 - [ ] Price prediction model

@@ -96,7 +96,8 @@ repos:
         name: Test files must start with test_
         entry: Test files must match pattern test_*.py
         language: fail
-        files: ^tests/(?!conftest\.py$)(?!__init__\.py$)(?!test_).*\.py$
+        files: ^tests/.*\.py$
+        exclude: ^tests/(conftest\.py|__init__\.py|.+/__init__\.py|test_.*)$
 
   # ============================================================================
   # TIER 5: PRE-PUSH ONLY - Slower Checks (Type checking, coverage, docs)

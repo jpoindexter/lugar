@@ -1,6 +1,7 @@
 Perform database migration: $ARGUMENTS
 
 Parse the action:
+
 - "up" or "upgrade" → Apply pending migrations
 - "create <description>" → Generate new migration
 - "down" or "downgrade" → Rollback last migration
@@ -17,6 +18,7 @@ Steps:
 2. **Execute the requested action**:
 
    **For "up":**
+
    ```bash
    docker-compose --profile migrate up
    # OR if running manually:
@@ -24,6 +26,7 @@ Steps:
    ```
 
    **For "create <description>":**
+
    ```bash
    # First, show what models have changed
    # Then create migration:
@@ -32,6 +35,7 @@ Steps:
    ```
 
    **For "down":**
+
    ```bash
    # Show what will be rolled back
    alembic current
@@ -40,12 +44,14 @@ Steps:
    ```
 
    **For "status":**
+
    ```bash
    alembic current
    docker-compose exec postgres psql -U postgres lugar -c "\dt"
    ```
 
    **For "history":**
+
    ```bash
    alembic history --verbose
    ```

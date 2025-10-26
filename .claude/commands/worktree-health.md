@@ -5,6 +5,7 @@ Parse $ARGUMENTS for worktree name (optional - auto-detect from pwd).
 Steps:
 
 1. **Determine worktree**:
+
    ```bash
    if [[ -n "$WORKTREE_NAME" ]]; then
      cd .trees/$WORKTREE_NAME
@@ -15,6 +16,7 @@ Steps:
    ```
 
 2. **Run health checks**:
+
    ```bash
    echo "╔═══════════════════════════════════════════════════════════════╗"
    echo "║            WORKTREE HEALTH CHECK: $WORKTREE_NAME              ║"
@@ -23,6 +25,7 @@ Steps:
    ```
 
 3. **Check 1: Branch status**:
+
    ```bash
    echo "[1/7] Checking branch status..."
 
@@ -51,6 +54,7 @@ Steps:
    ```
 
 4. **Check 2: Uncommitted changes**:
+
    ```bash
    echo ""
    echo "[2/7] Checking for uncommitted changes..."
@@ -70,6 +74,7 @@ Steps:
    ```
 
 5. **Check 3: Test suite**:
+
    ```bash
    echo ""
    echo "[3/7] Running test suite..."
@@ -96,6 +101,7 @@ Steps:
    ```
 
 6. **Check 4: Dependencies**:
+
    ```bash
    echo ""
    echo "[4/7] Checking dependencies..."
@@ -114,6 +120,7 @@ Steps:
    ```
 
 7. **Check 5: Environment variables**:
+
    ```bash
    echo ""
    echo "[5/7] Checking environment configuration..."
@@ -145,6 +152,7 @@ Steps:
    ```
 
 8. **Check 6: Docker services**:
+
    ```bash
    echo ""
    echo "[6/7] Checking Docker services..."
@@ -167,6 +175,7 @@ Steps:
    ```
 
 9. **Check 7: Sync with main**:
+
    ```bash
    echo ""
    echo "[7/7] Checking sync with main branch..."
@@ -188,6 +197,7 @@ Steps:
    ```
 
 10. **Display health report summary**:
+
     ```bash
     echo ""
     echo "╔═══════════════════════════════════════════════════════════════╗"
@@ -245,10 +255,12 @@ Steps:
     ```
 
 **Examples:**
+
 - `/worktree-health` → Check current worktree
 - `/worktree-health scrapers` → Check scrapers worktree
 
 **When to use:**
+
 - Start of day before beginning work
 - After long break from a worktree
 - Before creating a PR
@@ -256,6 +268,7 @@ Steps:
 - After pulling changes
 
 **Checks performed:**
+
 1. Branch sync status (ahead/behind remote)
 2. Uncommitted changes
 3. Test suite passing

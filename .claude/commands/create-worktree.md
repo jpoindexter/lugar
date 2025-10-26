@@ -1,12 +1,14 @@
 Create a new worktree for parallel feature development.
 
 Parse $ARGUMENTS:
+
 - Feature name (required) - Name of the new feature/worktree
 - Base branch (optional) - Branch to create from (default: main)
 
 Steps:
 
 1. **Validate inputs**:
+
    ```bash
    if [[ -z "$FEATURE_NAME" ]]; then
      echo "Error: Feature name required"
@@ -24,6 +26,7 @@ Steps:
    ```
 
 2. **Check if worktree already exists**:
+
    ```bash
    if [[ -d ".trees/$FEATURE_NAME" ]]; then
      echo "⚠️  Worktree '$FEATURE_NAME' already exists at .trees/$FEATURE_NAME"
@@ -36,6 +39,7 @@ Steps:
    ```
 
 3. **Create feature branch**:
+
    ```bash
    echo "╔═══════════════════════════════════════════════════════════════╗"
    echo "║          CREATING NEW WORKTREE: $FEATURE_NAME                 ║"
@@ -61,6 +65,7 @@ Steps:
    ```
 
 4. **Create worktree directory**:
+
    ```bash
    echo ""
    echo "Step 2/8: Creating worktree directory..."
@@ -74,6 +79,7 @@ Steps:
    ```
 
 5. **Copy environment configuration**:
+
    ```bash
    echo ""
    echo "Step 3/8: Copying environment configuration..."
@@ -88,6 +94,7 @@ Steps:
    ```
 
 6. **Install dependencies**:
+
    ```bash
    echo ""
    echo "Step 4/8: Installing dependencies..."
@@ -106,6 +113,7 @@ Steps:
    ```
 
 7. **Run initial tests**:
+
    ```bash
    echo ""
    echo "Step 5/8: Running initial tests..."
@@ -129,6 +137,7 @@ Steps:
    ```
 
 8. **Create initial commit**:
+
    ```bash
    echo ""
    echo "Step 6/8: Creating initial commit..."
@@ -163,6 +172,7 @@ Steps:
    ```
 
 9. **Push branch to remote**:
+
    ```bash
    echo ""
    echo "Step 7/8: Pushing to remote..."
@@ -173,6 +183,7 @@ Steps:
    ```
 
 10. **Display success summary**:
+
     ```bash
     cd /Users/jasonpoindexter/Documents/GitHub/lugar
 
@@ -202,17 +213,20 @@ Steps:
     ```
 
 **Examples:**
+
 - `/create-worktree notifications` → Create notifications feature worktree
 - `/create-worktree web-dashboard main` → Create web-dashboard from main
 - `/create-worktree hotfix-scraper feature/scrapers` → Branch from scrapers feature
 
 **When to use:**
+
 - Starting a new feature that can be developed in parallel
 - Creating experimental branches
 - Setting up hotfix workflows
 - Adding team members to different features
 
 **What gets created:**
+
 1. New feature branch (feature/[name])
 2. Worktree directory (.trees/[name])
 3. Copied .env configuration

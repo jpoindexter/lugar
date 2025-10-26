@@ -424,11 +424,13 @@ CORS_ORIGINS="https://yourdomain.com,https://www.yourdomain.com"
 ### Configuration Not Loading
 
 **Check .env file exists:**
+
 ```bash
 ls -la .env
 ```
 
 **Verify format:**
+
 ```bash
 # Correct: KEY=value
 # Wrong: KEY = value (no spaces)
@@ -438,6 +440,7 @@ ls -la .env
 ### Invalid JSON Configuration
 
 **Validate JSON:**
+
 ```bash
 cat config/search-preferences.json | python -m json.tool
 ```
@@ -445,11 +448,13 @@ cat config/search-preferences.json | python -m json.tool
 ### Database Connection Issues
 
 **Test connection:**
+
 ```bash
 psql "postgresql://user:pass@host:5432/lugar"
 ```
 
 **Common issues:**
+
 - Wrong password/username
 - Database doesn't exist
 - PostgreSQL not running

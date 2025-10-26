@@ -13,16 +13,19 @@ Lugar exposes several APIs:
 ## Documentation
 
 ### REST API
+
 - [REST API Reference](./01-rest-api.md)
 - Internal API, not exposed externally in MVP
 - Future: OpenAPI/Swagger docs at `/docs`
 
 ### Telegram Commands
+
 - [Telegram Commands Reference](./02-telegram-commands.md)
 - Complete list of all bot commands
 - Usage examples and parameters
 
 ### Webhooks
+
 - [Webhooks Reference](./03-webhooks.md)
 - Event types and payloads
 - How to configure custom webhooks

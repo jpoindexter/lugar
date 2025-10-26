@@ -12,10 +12,10 @@ Industry standards and project-specific limits:
 
 import sys
 from pathlib import Path
-from typing import Dict, List, Tuple
+
 
 # Line count limits by pattern
-LINE_LIMITS: Dict[str, int] = {
+LINE_LIMITS: dict[str, int] = {
     "src/__init__.py": 50,
     "src/**/__init__.py": 50,
     "src/**/*.py": 300,
@@ -27,7 +27,7 @@ LINE_LIMITS: Dict[str, int] = {
 def count_lines(filepath: Path) -> int:
     """Count non-empty, non-comment lines in a file."""
     try:
-        with open(filepath, "r", encoding="utf-8") as f:
+        with open(filepath, encoding="utf-8") as f:
             lines = f.readlines()
     except (UnicodeDecodeError, FileNotFoundError):
         return 0
@@ -51,7 +51,7 @@ def get_limit_for_file(filepath: Path) -> int:
     return 300
 
 
-def check_file(filepath: str) -> Tuple[bool, int, int]:
+def check_file(filepath: str) -> tuple[bool, int, int]:
     """
     Check if file exceeds line limit.
 
@@ -71,7 +71,7 @@ def main() -> int:
         print("Usage: check_file_size.py <file> [<file> ...]")
         return 0
 
-    failures: List[Tuple[str, int, int]] = []
+    failures: list[tuple[str, int, int]] = []
 
     for filepath in sys.argv[1:]:
         passes, line_count, limit = check_file(filepath)

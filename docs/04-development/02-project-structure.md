@@ -68,7 +68,9 @@ lugar/
 ## Core Modules
 
 ### `src/main.py`
+
 Application entry point that:
+
 - Loads configuration
 - Initializes database
 - Starts scraper scheduler
@@ -76,14 +78,18 @@ Application entry point that:
 - Coordinates all services
 
 ### `src/config.py`
+
 Configuration management using `pydantic-settings`:
+
 - Loads environment variables
 - Validates configuration
 - Provides typed config objects
 - Manages secrets securely
 
 ### `src/database.py`
+
 Database layer using SQLAlchemy:
+
 - ORM models for all tables
 - Session management
 - Connection pooling
@@ -92,6 +98,7 @@ Database layer using SQLAlchemy:
 ## Scrapers Module
 
 ### `src/scrapers/base.py`
+
 Abstract base class defining scraper interface:
 
 ```python
@@ -108,14 +115,18 @@ class BaseScraper(ABC):
 ```
 
 ### `src/scrapers/idealista.py`
+
 Idealista-specific implementation:
+
 - URL construction from search criteria
 - HTML parsing with BeautifulSoup
 - Anti-bot detection handling
 - Rate limiting
 
 ### `src/scrapers/manager.py`
+
 Orchestrates all scrapers:
+
 - Schedules scraping jobs
 - Coordinates multiple sources
 - Deduplicates listings
@@ -124,21 +135,27 @@ Orchestrates all scrapers:
 ## AI Module
 
 ### `src/ai/filter.py`
+
 Smart filtering using Claude API:
+
 - Converts natural language criteria to filters
 - Evaluates listings against preferences
 - Assigns match scores (0-100)
 - Explains reasoning
 
 ### `src/ai/analyzer.py`
+
 Deep listing analysis:
+
 - Identifies red flags
 - Assesses price fairness
 - Provides neighborhood insights
 - Generates summaries
 
 ### `src/ai/chat.py`
+
 Conversational interface:
+
 - Answers questions about listings
 - Provides recommendations
 - Explains AI decisions
@@ -147,14 +164,18 @@ Conversational interface:
 ## Telegram Module
 
 ### `src/telegram/bot.py`
+
 Bot initialization and handler registration:
+
 - Sets up `python-telegram-bot`
 - Registers command handlers
 - Manages conversation states
 - Error handling
 
 ### `src/telegram/commands.py`
+
 Command implementations:
+
 - `/start` - Welcome message
 - `/status` - System status
 - `/pause` - Pause notifications
@@ -162,7 +183,9 @@ Command implementations:
 - `/criteria` - Show search criteria
 
 ### `src/telegram/formatters.py`
+
 Message formatting utilities:
+
 - Listing cards with rich formatting
 - Markdown/HTML formatting
 - Photo attachments
@@ -171,6 +194,7 @@ Message formatting utilities:
 ## Database Models
 
 ### `Listing` Model
+
 Represents an apartment listing:
 
 ```python
@@ -203,6 +227,7 @@ class Listing(Base):
 ```
 
 ### `ScrapingRun` Model
+
 Tracks scraping job history:
 
 ```python
@@ -220,6 +245,7 @@ class ScrapingRun(Base):
 ```
 
 ### `UserPreference` Model
+
 Stores search criteria (future multi-user support):
 
 ```python
@@ -237,7 +263,9 @@ class UserPreference(Base):
 ## Configuration Files
 
 ### `config/preferences.json`
+
 Search criteria in JSON format:
+
 - Price range
 - Size requirements
 - Location preferences
@@ -245,7 +273,9 @@ Search criteria in JSON format:
 - Natural language filters
 
 ### `config/scrapers.json`
+
 Scraper configuration:
+
 - Enabled sources
 - Scraping intervals
 - Rate limits
@@ -254,16 +284,19 @@ Scraper configuration:
 ## Testing Structure
 
 ### Unit Tests
+
 - `tests/test_scrapers.py` - Scraper logic
 - `tests/test_ai.py` - AI agents
 - `tests/test_telegram.py` - Bot commands
 
 ### Integration Tests
+
 - Database operations
 - End-to-end scraping pipeline
 - Telegram bot interactions
 
 ### Fixtures
+
 - Sample HTML responses
 - Mock listing data
 - Database fixtures
@@ -307,6 +340,7 @@ SCRAPE_INTERVAL_MINUTES=30
 ## Development Workflow
 
 ### 1. Local Development
+
 ```bash
 # Install dependencies
 pip install -r requirements.txt
@@ -319,6 +353,7 @@ python -m src.main
 ```
 
 ### 2. Adding a New Scraper
+
 1. Create `src/scrapers/newsource.py`
 2. Extend `BaseScraper`
 3. Implement `scrape()` and `parse_listing()`
@@ -326,6 +361,7 @@ python -m src.main
 5. Register in `src/scrapers/manager.py`
 
 ### 3. Running Tests
+
 ```bash
 # All tests
 pytest
@@ -338,6 +374,7 @@ pytest --cov=src tests/
 ```
 
 ### 4. Database Migrations
+
 ```bash
 # Create migration
 alembic revision --autogenerate -m "description"
@@ -352,18 +389,22 @@ alembic downgrade -1
 ## Code Organization Principles
 
 ### 1. Separation of Concerns
+
 - Scrapers only scrape (no AI logic)
 - AI agents only analyze (no scraping)
 - Telegram bot only handles UI (no business logic)
 
 ### 2. Single Responsibility
+
 Each module has one clear purpose:
+
 - `scrapers/` - Data acquisition
 - `ai/` - Intelligence & analysis
 - `telegram/` - User interface
 - `database.py` - Data persistence
 
 ### 3. Dependency Injection
+
 Configuration and dependencies passed explicitly:
 
 ```python
@@ -375,6 +416,7 @@ scraper = IdealistaScraper()
 ```
 
 ### 4. Type Hints
+
 All functions use Python type hints:
 
 ```python
@@ -386,7 +428,9 @@ async def scrape_listings(
 ```
 
 ### 5. Async/Await
+
 Use async for I/O operations:
+
 - HTTP requests (scraping)
 - Database queries
 - API calls (AI)
