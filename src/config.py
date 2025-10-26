@@ -54,20 +54,41 @@ class Settings(BaseSettings):
     # ==================
     # AI Providers
     # ==================
+    # LM Studio (local models)
+    LM_STUDIO_BASE_URL: str = Field(
+        default="http://localhost:1234/v1",
+        description="LM Studio API base URL",
+    )
+    LM_STUDIO_API_KEY: str = Field(
+        default="lm-studio",
+        description="LM Studio API key (placeholder)",
+    )
+    LM_STUDIO_MODEL: str = Field(
+        default="llama-3.1-8b-instruct",
+        description="Local model name in LM Studio",
+    )
+
+    # Cloud providers (fallback)
     ANTHROPIC_API_KEY: str | None = Field(
         default=None,
-        description="Anthropic Claude API key (preferred)",
+        description="Anthropic Claude API key (fallback)",
     )
     OPENAI_API_KEY: str | None = Field(
         default=None,
         description="OpenAI API key (fallback)",
     )
+
+    # AI Configuration
     AI_PROVIDER: str = Field(
+        default="lm_studio",
+        description="Primary AI provider: 'lm_studio', 'anthropic', or 'openai'",
+    )
+    AI_FALLBACK_PROVIDER: str | None = Field(
         default="anthropic",
-        description="Primary AI provider: 'anthropic' or 'openai'",
+        description="Fallback provider if primary fails",
     )
     AI_MODEL: str = Field(
-        default="claude-3-haiku-20240307",
+        default="llama-3.1-8b-instruct",
         description="Model name for AI filtering",
     )
     AI_TEMPERATURE: float = Field(

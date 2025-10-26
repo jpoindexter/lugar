@@ -14,9 +14,10 @@ from apscheduler.schedulers.asyncio import AsyncIOScheduler
 from apscheduler.triggers.interval import IntervalTrigger
 
 from src.config import scrapers_config, settings
-from src.database import ScrapingRun, get_db_session, health_check
-from src.logging_config import get_logger, log_scraping_event
+from src.database import health_check
+from src.logging_config import get_logger
 from src.sentry_config import init_sentry
+
 
 logger = get_logger(__name__)
 
@@ -60,28 +61,18 @@ class ScraperScheduler:
                 scrapers=enabled_scrapers,
             )
 
-            # TODO: Import and run scrapers when implemented
-            # For now, just log that we would run them
-            for scraper_name in enabled_scrapers:
-                self.logger.info("would_run_scraper", scraper=scraper_name)
+            # Run all scrapers via ScraperManager
+            from src.scrapers.manager import ScraperManager
 
-                # Create scraping run record
-                with next(get_db_session()) as session:
-                    run = ScrapingRun(
-                        source=scraper_name,
-                        status="success",
-                        started_at=datetime.utcnow(),
-                        completed_at=datetime.utcnow(),
-                        duration_seconds=0.0,
-                        listings_found=0,
-                        new_listings=0,
-                        updated_listings=0,
-                        pages_scraped=0,
-                    )
-                    session.add(run)
-                    session.commit()
+            manager = ScraperManager()
+            result = await manager.run_all(max_pages=settings.SCRAPE_PAGES_PER_SOURCE)
 
-            self.logger.info("scraping_job_completed", scrapers=len(enabled_scrapers))
+            self.logger.info(
+                "scraping_job_completed",
+                scrapers_run=result.get("scrapers_run", 0),
+                new_listings=result.get("new_listings", 0),
+                updated_listings=result.get("updated_listings", 0),
+            )
 
         except Exception as e:
             self.logger.error("scraping_job_failed", error=str(e))
