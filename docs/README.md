@@ -44,8 +44,9 @@ Guides for developers extending or contributing to Lugar.
 - [Local Setup](./04-development/01-local-setup.md) - Development environment
 - [Project Structure](./04-development/02-project-structure.md) - Codebase organization
 - [Adding Scrapers](./04-development/03-adding-scrapers.md) - Create new listing sources
-- [Testing](./04-development/04-testing.md) - Testing strategy and tools
+- [Testing](./04-development/04-testing.md) - 3-layer testing strategy (Unit → Integration → E2E)
 - [Code Standards](./04-development/05-code-standards.md) - Style guide and best practices
+- [Testing Best Practices](./04-development/08-testing-best-practices.md) - Advanced testing patterns
 
 ### [05. Deployment](./05-deployment/README.md)
 
@@ -88,4 +89,4 @@ Step-by-step tutorials for common tasks.
 ---
 
 **Version**: 1.0.0
-**Last Updated**: 2025-10-25
+**Last Updated**: 2025-10-26
