@@ -8,6 +8,7 @@ This module provides a unified interface for AI calls that:
 4. Handles errors gracefully
 """
 
+import time
 from typing import Any
 
 from litellm import completion
@@ -20,6 +21,12 @@ from src.sentry_config import capture_ai_error
 
 
 logger = get_logger(__name__)
+
+# AI provider costs per million tokens
+CLAUDE_HAIKU_INPUT_COST = 0.25
+CLAUDE_HAIKU_OUTPUT_COST = 1.25
+GPT35_INPUT_COST = 0.50
+GPT35_OUTPUT_COST = 1.50
 
 
 class AIClient:
@@ -54,13 +61,19 @@ class AIClient:
                 "api_key": settings.LM_STUDIO_API_KEY,
             }
         if provider == "anthropic":
+            model = (
+                settings.AI_MODEL
+                if settings.AI_MODEL.startswith("claude")
+                else "claude-3-haiku-20240307"
+            )
             return {
-                "model": "claude-3-haiku-20240307",  # Cheapest Claude model
+                "model": model,
                 "api_key": settings.ANTHROPIC_API_KEY,
             }
         if provider == "openai":
+            model = settings.AI_MODEL if settings.AI_MODEL.startswith("gpt") else "gpt-3.5-turbo"
             return {
-                "model": "gpt-3.5-turbo",  # Cheapest OpenAI model
+                "model": model,
                 "api_key": settings.OPENAI_API_KEY,
             }
         raise ValueError(f"Unknown provider: {provider}")
@@ -95,8 +108,6 @@ class AIClient:
         Raises:
             Exception: If all providers fail
         """
-        import time
-
         start_time = time.time()
 
         # Build messages
@@ -135,7 +146,9 @@ class AIClient:
             # Record metrics
             record_ai_request(
                 provider=self.primary_provider,
-                model=settings.LM_STUDIO_MODEL if self.primary_provider == "lm_studio" else settings.AI_MODEL,
+                model=settings.LM_STUDIO_MODEL
+                if self.primary_provider == "lm_studio"
+                else settings.AI_MODEL,
                 operation="filter",
                 duration=duration,
                 tokens_in=tokens_in,
@@ -155,7 +168,9 @@ class AIClient:
             return {
                 "content": content,
                 "provider": self.primary_provider,
-                "model": settings.LM_STUDIO_MODEL if self.primary_provider == "lm_studio" else settings.AI_MODEL,
+                "model": settings.LM_STUDIO_MODEL
+                if self.primary_provider == "lm_studio"
+                else settings.AI_MODEL,
                 "tokens_in": tokens_in,
                 "tokens_out": tokens_out,
                 "cost": cost,
@@ -200,11 +215,15 @@ class AIClient:
 
                     # Calculate cost for cloud providers
                     if self.fallback_provider == "anthropic":
-                        # Claude Haiku: $0.25/M input, $1.25/M output
-                        cost = (tokens_in / 1_000_000 * 0.25) + (tokens_out / 1_000_000 * 1.25)
+                        # Claude Haiku pricing
+                        cost = (tokens_in / 1_000_000 * CLAUDE_HAIKU_INPUT_COST) + (
+                            tokens_out / 1_000_000 * CLAUDE_HAIKU_OUTPUT_COST
+                        )
                     elif self.fallback_provider == "openai":
-                        # GPT-3.5-turbo: $0.50/M input, $1.50/M output
-                        cost = (tokens_in / 1_000_000 * 0.50) + (tokens_out / 1_000_000 * 1.50)
+                        # GPT-3.5-turbo pricing
+                        cost = (tokens_in / 1_000_000 * GPT35_INPUT_COST) + (
+                            tokens_out / 1_000_000 * GPT35_OUTPUT_COST
+                        )
                     else:
                         cost = 0.0
 
@@ -258,7 +277,9 @@ class AIClient:
                         fallback_provider=self.fallback_provider,
                     )
 
-                    raise Exception(f"All AI providers failed: {e!s}, {fallback_error!s}") from fallback_error
+                    raise Exception(
+                        f"All AI providers failed: {e!s}, {fallback_error!s}"
+                    ) from fallback_error
             else:
                 # No fallback configured
                 self.logger.error(
