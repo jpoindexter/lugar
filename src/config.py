@@ -171,6 +171,12 @@ class Settings(BaseSettings):
         le=60.0,
         description="Polite delay between requests to same domain",
     )
+    SCRAPE_PAGES_PER_SOURCE: int = Field(
+        default=3,
+        ge=1,
+        le=10,
+        description="Maximum pages to scrape per source",
+    )
     SCRAPE_USER_AGENT: str = Field(
         default="Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36",
         description="User-Agent header for HTTP requests",

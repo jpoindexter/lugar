@@ -135,7 +135,9 @@ class AIClient:
             # Record metrics
             record_ai_request(
                 provider=self.primary_provider,
-                model=settings.LM_STUDIO_MODEL if self.primary_provider == "lm_studio" else settings.AI_MODEL,
+                model=settings.LM_STUDIO_MODEL
+                if self.primary_provider == "lm_studio"
+                else settings.AI_MODEL,
                 operation="filter",
                 duration=duration,
                 tokens_in=tokens_in,
@@ -155,7 +157,9 @@ class AIClient:
             return {
                 "content": content,
                 "provider": self.primary_provider,
-                "model": settings.LM_STUDIO_MODEL if self.primary_provider == "lm_studio" else settings.AI_MODEL,
+                "model": settings.LM_STUDIO_MODEL
+                if self.primary_provider == "lm_studio"
+                else settings.AI_MODEL,
                 "tokens_in": tokens_in,
                 "tokens_out": tokens_out,
                 "cost": cost,
@@ -258,7 +262,9 @@ class AIClient:
                         fallback_provider=self.fallback_provider,
                     )
 
-                    raise Exception(f"All AI providers failed: {e!s}, {fallback_error!s}") from fallback_error
+                    raise Exception(
+                        f"All AI providers failed: {e!s}, {fallback_error!s}"
+                    ) from fallback_error
             else:
                 # No fallback configured
                 self.logger.error(

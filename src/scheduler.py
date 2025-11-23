@@ -8,15 +8,17 @@ Jobs run in the background and can be monitored via logs and metrics.
 import asyncio
 import signal
 import sys
-from datetime import datetime
+from datetime import datetime, timezone
 
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
 from apscheduler.triggers.interval import IntervalTrigger
 
+from src.ai.filter import get_filter_agent
 from src.config import scrapers_config, settings
-from src.database import health_check
+from src.database import Listing, get_db_session, health_check
 from src.logging_config import get_logger
 from src.sentry_config import init_sentry
+from src.telegram.notifier import get_notifier
 
 
 logger = get_logger(__name__)
@@ -74,8 +76,95 @@ class ScraperScheduler:
                 updated_listings=result.get("updated_listings", 0),
             )
 
+            # Score new listings with AI and send notifications
+            if result.get("new_listings", 0) > 0:
+                await self._score_and_notify_new_listings()
+
         except Exception as e:
             self.logger.error("scraping_job_failed", error=str(e))
+
+    async def _score_and_notify_new_listings(self) -> None:
+        """
+        Score new unscored listings with AI and send notifications.
+
+        Gets all listings without AI scores, scores them, updates database,
+        and sends Telegram notifications for high-scoring listings.
+        """
+        self.logger.info("ai_scoring_starting")
+
+        filter_agent = get_filter_agent()
+        notifier = get_notifier()
+        scored_count = 0
+        notified_count = 0
+
+        try:
+            # Get unscored listings
+            with get_db_session() as session:
+                unscored = (
+                    session.query(Listing)
+                    .filter(Listing.ai_score.is_(None))
+                    .filter(Listing.is_active == True)  # noqa: E712
+                    .order_by(Listing.created_at.desc())
+                    .limit(50)  # Process in batches
+                    .all()
+                )
+
+                if not unscored:
+                    self.logger.info("no_unscored_listings")
+                    return
+
+                self.logger.info("scoring_listings", count=len(unscored))
+
+                for listing in unscored:
+                    try:
+                        # Score with AI
+                        result = filter_agent.score_listing(listing)
+
+                        # Update listing in database
+                        listing.ai_score = result["score"]
+                        listing.ai_reasoning = result["reasoning"]
+                        listing.ai_pros = result["pros"]
+                        listing.ai_cons = result["cons"]
+                        listing.ai_red_flags = result["red_flags"]
+                        listing.ai_analyzed_at = datetime.now(timezone.utc)
+
+                        scored_count += 1
+
+                        self.logger.debug(
+                            "listing_scored",
+                            listing_id=listing.id,
+                            score=result["score"],
+                        )
+
+                        # Send notification if score meets threshold
+                        if result["score"] >= settings.NOTIFICATION_THRESHOLD:
+                            success = await notifier.send_listing_notification(
+                                listing=listing,
+                                score=result["score"],
+                                reasoning=result["reasoning"],
+                            )
+                            if success:
+                                notified_count += 1
+
+                    except Exception as e:
+                        self.logger.error(
+                            "listing_scoring_failed",
+                            listing_id=listing.id,
+                            error=str(e),
+                        )
+                        continue
+
+                # Commit all updates
+                session.commit()
+
+            self.logger.info(
+                "ai_scoring_completed",
+                scored=scored_count,
+                notified=notified_count,
+            )
+
+        except Exception as e:
+            self.logger.error("ai_scoring_failed", error=str(e))
 
     def start(self):
         """
@@ -101,7 +190,7 @@ class ScraperScheduler:
             id="scraping_job",
             name="Run all enabled scrapers",
             replace_existing=True,
-            next_run_time=datetime.now(),  # Run immediately on startup
+            next_run_time=datetime.now(timezone.utc),  # Run immediately on startup
         )
 
         self.logger.info(
@@ -129,8 +218,9 @@ class ScraperScheduler:
 
         Blocks until interrupted by SIGINT or SIGTERM.
         """
+
         # Setup signal handlers
-        def signal_handler(signum, frame):
+        def signal_handler(signum, _frame):
             self.logger.info("shutdown_signal_received", signal=signum)
             self.stop()
             sys.exit(0)
