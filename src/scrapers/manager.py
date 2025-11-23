@@ -5,7 +5,7 @@ Manages concurrent scraping, deduplication, and database persistence.
 """
 
 import asyncio
-from datetime import datetime
+from datetime import datetime, timezone
 
 from sqlalchemy.exc import IntegrityError
 
@@ -19,7 +19,7 @@ from .habitaclia import HabitacliaScraper
 from .idealista import IdealistaScraper
 
 
-logger = get_logger()
+logger = get_logger(__name__)
 
 
 class ScraperManager:
@@ -69,7 +69,7 @@ class ScraperManager:
                 "listings": [],
             }
 
-        start_time = datetime.utcnow()
+        start_time = datetime.now(timezone.utc)
         scraper_class = self.scrapers[scraper_name]
 
         try:
@@ -80,12 +80,13 @@ class ScraperManager:
             listings = await scraper.scrape(max_pages=max_pages)
 
             # Calculate duration
-            duration = (datetime.utcnow() - start_time).total_seconds()
+            duration = (datetime.now(timezone.utc) - start_time).total_seconds()
 
             # Log results
             log_scraping_event(
-                source=scraper_name,
-                status="success",
+                self.logger,
+                "completed",
+                scraper_name,
                 listings_found=len(listings),
                 duration=duration,
             )
@@ -100,7 +101,7 @@ class ScraperManager:
             }
 
         except Exception as e:
-            duration = (datetime.utcnow() - start_time).total_seconds()
+            duration = (datetime.now(timezone.utc) - start_time).total_seconds()
             self.logger.error(
                 "scraper_failed",
                 scraper=scraper_name,
@@ -109,8 +110,9 @@ class ScraperManager:
             )
 
             log_scraping_event(
-                source=scraper_name,
-                status="failed",
+                self.logger,
+                "failed",
+                scraper_name,
                 listings_found=0,
                 duration=duration,
                 error=str(e),
@@ -209,7 +211,7 @@ class ScraperManager:
                         existing.size = listing.size
                         existing.title = listing.title
                         existing.is_active = True
-                        existing.last_seen_at = datetime.utcnow()
+                        existing.last_seen_at = datetime.now(timezone.utc)
                         updated_count += 1
 
                         self.logger.debug(
@@ -266,8 +268,8 @@ class ScraperManager:
             run = ScrapingRun(
                 source=scraper_name,
                 status="success" if result["success"] else "failed",
-                started_at=datetime.utcnow(),
-                completed_at=datetime.utcnow(),
+                started_at=datetime.now(timezone.utc),
+                completed_at=datetime.now(timezone.utc),
                 duration_seconds=result.get("duration", 0.0),
                 listings_found=result.get("count", 0),
                 new_listings=0,  # Will be updated after save_listings
