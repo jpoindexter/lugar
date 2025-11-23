@@ -318,8 +318,18 @@ class PreferencesConfig:
         if config_path is None:
             config_path = Path(__file__).parent.parent / "config" / "preferences.json"
 
-        with open(config_path) as f:
-            data = json.load(f)
+        try:
+            with open(config_path) as f:
+                data = json.load(f)
+        except FileNotFoundError:
+            raise FileNotFoundError(
+                f"Preferences config not found: {config_path}. "
+                "Copy config/preferences.example.json to config/preferences.json"
+            ) from None
+        except json.JSONDecodeError as e:
+            raise ValueError(
+                f"Invalid JSON in preferences config {config_path}: {e}"
+            ) from e
 
         self.criteria = data.get("criteria", {})
         self.notification_threshold = data.get("notification_threshold", 70)
@@ -399,8 +409,18 @@ class ScrapersConfig:
         if config_path is None:
             config_path = Path(__file__).parent.parent / "config" / "scrapers.json"
 
-        with open(config_path) as f:
-            data = json.load(f)
+        try:
+            with open(config_path) as f:
+                data = json.load(f)
+        except FileNotFoundError:
+            raise FileNotFoundError(
+                f"Scrapers config not found: {config_path}. "
+                "Copy config/scrapers.example.json to config/scrapers.json"
+            ) from None
+        except json.JSONDecodeError as e:
+            raise ValueError(
+                f"Invalid JSON in scrapers config {config_path}: {e}"
+            ) from e
 
         self.sources = data.get("sources", [])
 

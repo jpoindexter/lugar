@@ -53,7 +53,7 @@ Personal tool for apartment hunting in Barcelona. Built for instant Telegram not
 - Radar Maps API (primary - 100K free/month)
 - geopy 2.4.1 + Nominatim (OSM geocoding fallback)
 - overpass 0.7 (OSM place search)
-- osrm-py 1.1.0 (OSM routing)
+- osrm-py 0.5 (OSM routing)
 
 **Notifications:**
 - python-telegram-bot 20.8 (long-polling)
@@ -831,12 +831,10 @@ async def save_listing(self, listing: Listing):
 **Test Coverage:** ~140+ test cases across 5 test files
 **Pre-commit Performance:** Optimized to ~2.3s (5x faster than before)
 
-## Documentation Index (2025-10-26)
-
-### Geolocation Guide (NEW)
-- **[Geolocation Providers](docs/04-development/22-geo-providers.md)** - Complete guide to Radar + OSM dual-provider system with failover
-
 ## Documentation Index
+
+### Geolocation Guide
+- **[Geolocation Providers](docs/04-development/22-geo-providers.md)** - Complete guide to Radar + OSM dual-provider system with failover
 
 ### Infrastructure Guides
 - [Infrastructure Overview](docs/04-development/09-infrastructure-overview.md)

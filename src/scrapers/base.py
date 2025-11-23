@@ -119,7 +119,7 @@ class BaseScraper(ABC):
             "Cache-Control": "max-age=0",
         }
 
-    async def _polite_delay(self):
+    async def _polite_delay(self) -> None:
         """
         Implement polite delay between requests.
 

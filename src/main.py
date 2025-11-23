@@ -10,7 +10,7 @@ This module provides the REST API for:
 
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Query
 from fastapi.responses import Response
 from prometheus_client import CONTENT_TYPE_LATEST, generate_latest
 
@@ -101,9 +101,9 @@ async def config():
 
 @app.get("/listings")
 async def list_listings(
-    limit: int = 50,
-    offset: int = 0,
-    min_score: int | None = None,
+    limit: int = Query(default=50, ge=1, le=100, description="Maximum number of listings"),
+    offset: int = Query(default=0, ge=0, description="Pagination offset"),
+    min_score: int | None = Query(default=None, ge=0, le=100, description="Minimum AI score"),
     is_active: bool = True,
 ):
     """
