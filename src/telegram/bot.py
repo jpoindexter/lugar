@@ -166,25 +166,33 @@ class LugarBot:
             update: Telegram update
             context: Callback context
         """
-        with get_db_session() as session:
-            # Get statistics
-            total = session.query(Listing).count()
-            with_score = session.query(Listing).filter(Listing.ai_score.isnot(None)).count()
-            high_score = (
-                session.query(Listing)
-                .filter(Listing.ai_score >= settings.NOTIFICATION_THRESHOLD)
-                .count()
-            )
-            notifications_sent = session.query(Notification).count()
+        if not update.message:
+            return
 
-            # Get average score
-            from sqlalchemy import func
+        try:
+            with get_db_session() as session:
+                # Get statistics
+                total = session.query(Listing).count()
+                with_score = session.query(Listing).filter(Listing.ai_score.isnot(None)).count()
+                high_score = (
+                    session.query(Listing)
+                    .filter(Listing.ai_score >= settings.NOTIFICATION_THRESHOLD)
+                    .count()
+                )
+                notifications_sent = session.query(Notification).count()
 
-            avg_score = (
-                session.query(func.avg(Listing.ai_score))
-                .filter(Listing.ai_score.isnot(None))
-                .scalar()
-            ) or 0
+                # Get average score
+                from sqlalchemy import func
+
+                avg_score = (
+                    session.query(func.avg(Listing.ai_score))
+                    .filter(Listing.ai_score.isnot(None))
+                    .scalar()
+                ) or 0
+        except Exception as e:
+            self.logger.error("cmd_stats_db_error", error=str(e))
+            await update.message.reply_html("❌ Error fetching statistics. Please try again.")
+            return
 
         message = (
             "📈 <b>Statistics</b>\n\n"
@@ -204,6 +212,9 @@ class LugarBot:
             update: Telegram update
             context: Callback context
         """
+        if not update.message:
+            return
+
         neighborhoods = ", ".join(preferences.neighborhoods) if preferences.neighborhoods else "Any"
         required = (
             ", ".join(preferences.required_features) if preferences.required_features else "None"
@@ -232,8 +243,16 @@ class LugarBot:
             update: Telegram update
             context: Callback context
         """
-        with get_db_session() as session:
-            listings = session.query(Listing).order_by(Listing.created_at.desc()).limit(5).all()
+        if not update.message:
+            return
+
+        try:
+            with get_db_session() as session:
+                listings = session.query(Listing).order_by(Listing.created_at.desc()).limit(5).all()
+        except Exception as e:
+            self.logger.error("cmd_recent_db_error", error=str(e))
+            await update.message.reply_html("❌ Error fetching listings. Please try again.")
+            return
 
         if not listings:
             await update.message.reply_html("📭 No listings found yet.")
@@ -259,14 +278,22 @@ class LugarBot:
             update: Telegram update
             context: Callback context
         """
-        with get_db_session() as session:
-            listings = (
-                session.query(Listing)
-                .filter(Listing.ai_score.isnot(None))
-                .order_by(Listing.ai_score.desc())
-                .limit(5)
-                .all()
-            )
+        if not update.message:
+            return
+
+        try:
+            with get_db_session() as session:
+                listings = (
+                    session.query(Listing)
+                    .filter(Listing.ai_score.isnot(None))
+                    .order_by(Listing.ai_score.desc())
+                    .limit(5)
+                    .all()
+                )
+        except Exception as e:
+            self.logger.error("cmd_top_db_error", error=str(e))
+            await update.message.reply_html("❌ Error fetching listings. Please try again.")
+            return
 
         if not listings:
             await update.message.reply_html("📭 No scored listings yet.")
