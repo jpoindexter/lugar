@@ -198,18 +198,18 @@ class TelegramNotifier:
 
         # Add features if present
         features = listing.features or {}
-        feature_icons = []
+        feature_labels = []
         if features.get("elevator"):
-            feature_icons.append("🛗")
+            feature_labels.append("🛗 Elevator")
         if features.get("balcony"):
-            feature_icons.append("🌅")
+            feature_labels.append("🌅 Balcony")
         if features.get("air_conditioning"):
-            feature_icons.append("❄️")
+            feature_labels.append("❄️ AC")
         if features.get("furnished"):
-            feature_icons.append("🛋️")
+            feature_labels.append("🛋️ Furnished")
 
-        if feature_icons:
-            message_parts.append(f"Features: {' '.join(feature_icons)}")
+        if feature_labels:
+            message_parts.append(f"Features: {', '.join(feature_labels)}")
 
         # Add reasoning if provided
         if reasoning:

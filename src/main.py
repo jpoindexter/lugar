@@ -77,15 +77,21 @@ async def health():
     Health check endpoint.
 
     Returns:
-        Health status of all services
+        Health status of all services (503 if unhealthy)
     """
     db_healthy = health_check()
 
-    return {
+    status_code = 200 if db_healthy else 503
+    response_data = {
         "status": "healthy" if db_healthy else "unhealthy",
         "database": "connected" if db_healthy else "disconnected",
         "environment": settings.ENVIRONMENT,
     }
+
+    if not db_healthy:
+        raise HTTPException(status_code=503, detail=response_data)
+
+    return response_data
 
 
 @app.get("/config")
@@ -104,7 +110,7 @@ async def list_listings(
     limit: int = Query(default=50, ge=1, le=100, description="Maximum number of listings"),
     offset: int = Query(default=0, ge=0, description="Pagination offset"),
     min_score: int | None = Query(default=None, ge=0, le=100, description="Minimum AI score"),
-    is_active: bool = True,
+    is_active: bool = Query(default=True, description="Filter by active status"),
 ):
     """
     Get listings with pagination and filtering.
@@ -135,12 +141,21 @@ async def list_listings(
                 Listing.first_seen_at.desc(),
             )
 
+            # Get total count before pagination
+            total_query = session.query(Listing)
+            if is_active is not None:
+                total_query = total_query.filter(Listing.is_active == is_active)
+            if min_score is not None:
+                total_query = total_query.filter(Listing.ai_score >= min_score)
+            total = total_query.count()
+
             # Pagination
             query = query.limit(limit).offset(offset)
 
             listings = query.all()
 
             return {
+                "total": total,
                 "count": len(listings),
                 "limit": limit,
                 "offset": offset,

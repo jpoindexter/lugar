@@ -44,12 +44,12 @@ class TestHealthEndpoint:
         assert data["database"] == "connected"
 
     def test_health_unhealthy(self, client):
-        """Test health endpoint when database is disconnected."""
+        """Test health endpoint when database is disconnected returns 503."""
         with patch("src.main.health_check", return_value=False):
             response = client.get("/health")
 
-        assert response.status_code == 200
-        data = response.json()
+        assert response.status_code == 503
+        data = response.json()["detail"]
         assert data["status"] == "unhealthy"
         assert data["database"] == "disconnected"
 
@@ -83,6 +83,7 @@ class TestListingsEndpoint:
         mock_query.limit.return_value = mock_query
         mock_query.offset.return_value = mock_query
         mock_query.all.return_value = []
+        mock_query.count.return_value = 0
         mock_session.query.return_value = mock_query
 
         with patch("src.main.get_db_session") as mock_db:
@@ -92,6 +93,7 @@ class TestListingsEndpoint:
 
         assert response.status_code == 200
         data = response.json()
+        assert data["total"] == 0
         assert data["count"] == 0
         assert data["listings"] == []
 
@@ -104,6 +106,7 @@ class TestListingsEndpoint:
         mock_query.limit.return_value = mock_query
         mock_query.offset.return_value = mock_query
         mock_query.all.return_value = []
+        mock_query.count.return_value = 0
         mock_session.query.return_value = mock_query
 
         with patch("src.main.get_db_session") as mock_db:
