@@ -8,6 +8,7 @@ Jobs run in the background and can be monitored via logs and metrics.
 import asyncio
 import signal
 import sys
+import types
 from datetime import datetime, timezone
 
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
@@ -169,7 +170,7 @@ class ScraperScheduler:
         except Exception as e:
             self.logger.error("ai_scoring_failed", error=str(e))
 
-    def start(self):
+    def start(self) -> None:
         """
         Start the scheduler.
 
@@ -207,7 +208,7 @@ class ScraperScheduler:
 
         self.logger.info("scheduler_started")
 
-    def stop(self):
+    def stop(self) -> None:
         """Stop the scheduler gracefully."""
         if self.is_running:
             self.logger.info("scheduler_stopping")
@@ -223,7 +224,7 @@ class ScraperScheduler:
         """
 
         # Setup signal handlers
-        def signal_handler(signum, _frame):
+        def signal_handler(signum: int, _frame: types.FrameType | None) -> None:
             self.logger.info("shutdown_signal_received", signal=signum)
             self.stop()
             sys.exit(0)

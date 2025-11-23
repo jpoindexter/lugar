@@ -179,7 +179,7 @@ class TelegramNotifier:
         message_parts = [
             f"{score_emoji} <b>New Listing: {score}/100</b>",
             "",
-            f"<b>{listing.title}</b>",
+            f"<b>{escape(listing.title) if listing.title else 'Untitled'}</b>",
             "",
             f"💰 <b>€{listing.price}/month</b>",
         ]
@@ -191,10 +191,10 @@ class TelegramNotifier:
             message_parts.append(f"🛏️ {listing.bedrooms} bedrooms")
 
         if listing.neighborhood:
-            message_parts.append(f"📍 {listing.neighborhood}")
+            message_parts.append(f"📍 {escape(listing.neighborhood)}")
 
         if listing.floor:
-            message_parts.append(f"🏢 Floor: {listing.floor}")
+            message_parts.append(f"🏢 Floor: {escape(str(listing.floor))}")
 
         # Add features if present
         features = listing.features or {}
@@ -213,10 +213,11 @@ class TelegramNotifier:
 
         # Add reasoning if provided
         if reasoning:
+            safe_reasoning = escape(reasoning[:MAX_REASONING_LENGTH])
             message_parts.extend(
                 [
                     "",
-                    f"<i>{reasoning[:MAX_REASONING_LENGTH]}{'...' if len(reasoning) > MAX_REASONING_LENGTH else ''}</i>",
+                    f"<i>{safe_reasoning}{'...' if len(reasoning) > MAX_REASONING_LENGTH else ''}</i>",
                 ]
             )
 
