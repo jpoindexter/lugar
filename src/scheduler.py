@@ -23,6 +23,9 @@ from src.telegram.notifier import get_notifier
 
 logger = get_logger(__name__)
 
+# Constants
+SCORING_BATCH_SIZE = 50
+
 
 class ScraperScheduler:
     """
@@ -105,7 +108,7 @@ class ScraperScheduler:
                     .filter(Listing.ai_score.is_(None))
                     .filter(Listing.is_active == True)  # noqa: E712
                     .order_by(Listing.created_at.desc())
-                    .limit(50)  # Process in batches
+                    .limit(SCORING_BATCH_SIZE)  # Process in batches
                     .all()
                 )
 

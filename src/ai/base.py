@@ -5,6 +5,7 @@ Provides common functionality for all AI agents including
 logging, error handling, and client management.
 """
 
+import json
 from abc import ABC, abstractmethod
 from typing import Any
 
@@ -67,8 +68,6 @@ class BaseAgent(ABC):
         Raises:
             ValueError: If JSON parsing fails
         """
-        import json
-
         # Try to extract JSON from response
         content = content.strip()
 

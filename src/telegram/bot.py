@@ -7,6 +7,8 @@ Provides commands for controlling the scraper and viewing status.
 import asyncio
 from datetime import datetime, timezone
 
+from sqlalchemy import func
+
 from src.config import preferences, scrapers_config, settings
 from src.database import Listing, Notification, ScrapingRun, get_db_session
 from src.logging_config import get_logger
@@ -182,8 +184,6 @@ class LugarBot:
                 notifications_sent = session.query(Notification).count()
 
                 # Get average score
-                from sqlalchemy import func
-
                 avg_score = (
                     session.query(func.avg(Listing.ai_score))
                     .filter(Listing.ai_score.isnot(None))
@@ -321,7 +321,6 @@ class LugarBot:
         self.logger.error(
             "telegram_bot_error",
             error=str(context.error),
-            update=str(update),
         )
 
     def run(self) -> None:
