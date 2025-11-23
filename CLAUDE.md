@@ -4,12 +4,18 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-**Lugar** (Spanish for "place") is an AI-powered apartment finder for Barcelona currently in the **infrastructure-complete, implementation-starting phase**.
+**Lugar** (Spanish for "place") is an AI-powered apartment finder for Barcelona, now **feature-complete and ready for production**.
 
 ### Current Status
 
-✅ **Complete**: Documentation, Docker setup, dependency management, pre-commit hooks (optimized), configuration system, test infrastructure, scrapers (Idealista, Fotocasa, Habitaclia), geolocation services (Radar + OSM)
-🟡 **In Progress**: AI agents, Telegram bot integration
+✅ **Complete**: All core features implemented and tested
+- Documentation, Docker setup, dependency management, pre-commit hooks
+- Configuration system, test infrastructure (~140+ test cases)
+- Scrapers (Idealista, Fotocasa, Habitaclia)
+- Geolocation services (Radar + OSM dual-provider)
+- AI agents (FilterAgent with 0-100 scoring)
+- Telegram bot (7 commands + rich notifications)
+- Full pipeline: Scrape → AI Score → Notify
 
 ### What Lugar Does
 
@@ -47,7 +53,7 @@ Personal tool for apartment hunting in Barcelona. Built for instant Telegram not
 - Radar Maps API (primary - 100K free/month)
 - geopy 2.4.1 + Nominatim (OSM geocoding fallback)
 - overpass 0.7 (OSM place search)
-- osrm-py 1.1.0 (OSM routing)
+- osrm-py 0.5 (OSM routing)
 
 **Notifications:**
 - python-telegram-bot 20.8 (long-polling)
@@ -274,8 +280,10 @@ class BaseScraper(ABC):
 - `ScrapingRun` - Job history (source, timestamp, listings_found, errors)
 - `Notification` - Telegram notification tracking
 
-**AI Agents (to be implemented):**
-- `FilterAgent` - Score listings 0-100 based on criteria
+**AI Agents (implemented in src/ai/):**
+- `BaseAgent` - Abstract base class with common functionality
+- `FilterAgent` - Score listings 0-100 with pros/cons/red flags
+- `AIClient` - Multi-provider client (LM Studio, Anthropic, OpenAI)
 - `AnalyzerAgent` - Detect red flags, fair pricing (future)
 - `ChatAgent` - Answer user questions (future)
 
@@ -298,7 +306,7 @@ TELEGRAM_CHAT_ID=-1001234567890
 AI_PROVIDER=lm_studio              # lm_studio (local) | anthropic | openai
 ANTHROPIC_API_KEY=sk-ant-api03-... # Fallback provider
 AI_MODEL=claude-3-haiku-20240307   # haiku (cheapest) | sonnet | opus
-AI_MATCH_THRESHOLD=70              # 0-100 score threshold for notifications
+NOTIFICATION_THRESHOLD=70          # 0-100 score threshold for notifications
 
 # Geolocation
 GEO_PROVIDER=radar                 # radar (primary) | osm | auto
@@ -502,8 +510,8 @@ async def scrape(self) -> List[Listing]:
 
 **Logging with structlog:**
 ```python
-import structlog
-logger = structlog.get_logger()
+from src.logging_config import get_logger
+logger = get_logger(__name__)
 
 logger.info("scraper.started", source="idealista", pages=3)
 logger.error("scraper.failed", source="idealista", error=str(e))
@@ -761,16 +769,20 @@ async def save_listing(self, listing: Listing):
 - Docker multi-service architecture
 - Dependency management (70+ packages)
 - Pre-commit hooks (optimized 2-tier system)
-- Testing infrastructure (fixtures, markers, mocks)
+- Testing infrastructure (~140+ test cases across 5 test files)
 - Database models and migrations (Alembic)
 - Development tooling (Makefile, scripts)
 - **Scrapers** (src/scrapers/) - Idealista, Fotocasa, Habitaclia
 - **Geolocation** (src/geo/) - Radar + OSM dual-provider with failover
 - **MCP Servers** - Radar and OpenStreetMap for development
+- **AI Agents** (src/ai/) - BaseAgent, FilterAgent, AIClient with multi-provider support
+- **Telegram Bot** (src/telegram/) - LugarBot with 7 commands, TelegramNotifier with rich notifications
+- **Full Integration** - Scheduler orchestrates scrape → score → notify pipeline
 
-**🟡 In Progress:**
-- AI agents (src/ai/) - FilterAgent partially implemented
-- Telegram bot (src/telegram/) - Bot framework ready
+**🔮 Future Enhancements:**
+- AnalyzerAgent for red flag detection and fair pricing
+- ChatAgent for user Q&A
+- REST API for web dashboard
 
 ### Key Design Decisions
 
@@ -814,16 +826,15 @@ async def save_listing(self, listing: Listing):
 
 ---
 
-**Last Updated:** 2025-10-26
-**Current Phase:** Core Implementation (Scrapers + Geolocation Complete)
+**Last Updated:** 2025-11-23
+**Current Phase:** Feature Complete (Ready for Production)
+**Test Coverage:** ~140+ test cases across 5 test files
 **Pre-commit Performance:** Optimized to ~2.3s (5x faster than before)
 
-## Documentation Index (2025-10-26)
-
-### Geolocation Guide (NEW)
-- **[Geolocation Providers](docs/04-development/22-geo-providers.md)** - Complete guide to Radar + OSM dual-provider system with failover
-
 ## Documentation Index
+
+### Geolocation Guide
+- **[Geolocation Providers](docs/04-development/22-geo-providers.md)** - Complete guide to Radar + OSM dual-provider system with failover
 
 ### Infrastructure Guides
 - [Infrastructure Overview](docs/04-development/09-infrastructure-overview.md)

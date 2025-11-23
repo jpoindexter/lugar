@@ -14,6 +14,7 @@ import contextlib
 from collections.abc import Generator
 from datetime import datetime
 
+from src.logging_config import get_logger
 from sqlalchemy import (
     JSON,
     Boolean,
@@ -34,6 +35,8 @@ from sqlalchemy.pool import NullPool, QueuePool
 
 from src.config import settings
 
+
+logger = get_logger(__name__)
 
 # Base class for all models
 Base = declarative_base()
@@ -394,7 +397,9 @@ def health_check() -> bool:
     try:
         engine = get_engine()
         with engine.connect() as conn:
-            conn.execute("SELECT 1")
+            from sqlalchemy import text
+            conn.execute(text("SELECT 1"))
         return True
-    except Exception:
+    except Exception as e:
+        logger.error("database_health_check_failed", error=str(e))
         return False

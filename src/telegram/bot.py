@@ -6,6 +6,7 @@ Provides commands for controlling the scraper and viewing status.
 
 import asyncio
 from datetime import datetime, timezone
+from html import escape
 
 from sqlalchemy import func
 
@@ -130,7 +131,7 @@ class LugarBot:
                 )
         except Exception as e:
             self.logger.error("cmd_status_db_error", error=str(e))
-            await update.message.reply_html("❌ Error fetching status. Please try again.")
+            await update.message.reply_html("❌ Database connection error. Check if database is running.")
             return
 
         # Format status message
@@ -191,7 +192,7 @@ class LugarBot:
                 ) or 0
         except Exception as e:
             self.logger.error("cmd_stats_db_error", error=str(e))
-            await update.message.reply_html("❌ Error fetching statistics. Please try again.")
+            await update.message.reply_html("❌ Database connection error. Check if database is running.")
             return
 
         message = (
@@ -251,7 +252,7 @@ class LugarBot:
                 listings = session.query(Listing).order_by(Listing.created_at.desc()).limit(5).all()
         except Exception as e:
             self.logger.error("cmd_recent_db_error", error=str(e))
-            await update.message.reply_html("❌ Error fetching listings. Please try again.")
+            await update.message.reply_html("❌ Database connection error. Check if database is running.")
             return
 
         if not listings:
@@ -262,10 +263,11 @@ class LugarBot:
 
         for listing in listings:
             score_str = f"{listing.ai_score}/100" if listing.ai_score else "Not scored"
+            safe_url = escape(listing.url) if listing.url else "#"
             message_parts.append(
-                f"\n<b>€{listing.price}</b> - {listing.size or '?'}m² - {listing.neighborhood or 'Unknown'}\n"
+                f"\n<b>€{listing.price}/month</b> - {listing.size or '?'}m² - {escape(listing.neighborhood) if listing.neighborhood else 'Unknown'}\n"
                 f"Score: {score_str}\n"
-                f"<a href=\"{listing.url}\">View</a>"
+                f'<a href="{safe_url}">View</a>'
             )
 
         await update.message.reply_html("\n".join(message_parts), disable_web_page_preview=True)
@@ -292,7 +294,7 @@ class LugarBot:
                 )
         except Exception as e:
             self.logger.error("cmd_top_db_error", error=str(e))
-            await update.message.reply_html("❌ Error fetching listings. Please try again.")
+            await update.message.reply_html("❌ Database connection error. Check if database is running.")
             return
 
         if not listings:
@@ -302,10 +304,11 @@ class LugarBot:
         message_parts = ["⭐ <b>Top Scored Listings</b>\n"]
 
         for i, listing in enumerate(listings, 1):
+            safe_url = escape(listing.url) if listing.url else "#"
             message_parts.append(
-                f"\n{i}. <b>{listing.ai_score}/100</b> - €{listing.price}\n"
-                f"{listing.size or '?'}m² - {listing.neighborhood or 'Unknown'}\n"
-                f"<a href=\"{listing.url}\">View</a>"
+                f"\n{i}. <b>{listing.ai_score}/100</b> - €{listing.price}/month\n"
+                f"{listing.size or '?'}m² - {escape(listing.neighborhood) if listing.neighborhood else 'Unknown'}\n"
+                f'<a href="{safe_url}">View</a>'
             )
 
         await update.message.reply_html("\n".join(message_parts), disable_web_page_preview=True)
