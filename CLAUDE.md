@@ -306,7 +306,7 @@ TELEGRAM_CHAT_ID=-1001234567890
 AI_PROVIDER=lm_studio              # lm_studio (local) | anthropic | openai
 ANTHROPIC_API_KEY=sk-ant-api03-... # Fallback provider
 AI_MODEL=claude-3-haiku-20240307   # haiku (cheapest) | sonnet | opus
-AI_MATCH_THRESHOLD=70              # 0-100 score threshold for notifications
+NOTIFICATION_THRESHOLD=70          # 0-100 score threshold for notifications
 
 # Geolocation
 GEO_PROVIDER=radar                 # radar (primary) | osm | auto
@@ -510,8 +510,8 @@ async def scrape(self) -> List[Listing]:
 
 **Logging with structlog:**
 ```python
-import structlog
-logger = structlog.get_logger()
+from src.logging_config import get_logger
+logger = get_logger(__name__)
 
 logger.info("scraper.started", source="idealista", pages=3)
 logger.error("scraper.failed", source="idealista", error=str(e))
