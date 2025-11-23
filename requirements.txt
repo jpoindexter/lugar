@@ -46,7 +46,7 @@ fake-useragent==1.4.0
 Faker==22.0.0
 fastapi==0.109.0
 geopy==2.4.1
-osrm-py==1.1.0
+osrm-py==0.5
 overpass==0.7
 filelock==3.20.0
 flake8==7.0.0
@@ -55,7 +55,6 @@ freezegun==1.4.0
 frozenlist==1.8.0
 fsspec==2025.9.0
 greenlet==3.0.3
-h11==0.16.0
 h2==4.1.0
 hf-xet==1.2.0
 hiredis==3.3.0
@@ -95,9 +94,6 @@ mdit-py-plugins==0.5.0
 mdurl==0.1.2
 memory-profiler==0.61.0
 memray==1.16.0
-mitmproxy==10.4.2
-mitmproxy-macos==0.6.3
-mitmproxy_rs==0.6.3
 msgpack==1.0.8
 multidict==6.7.0
 mypy==1.8.0
