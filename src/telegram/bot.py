@@ -57,6 +57,9 @@ class LugarBot:
             update: Telegram update
             context: Callback context
         """
+        if not update.message:
+            return
+
         message = (
             "👋 <b>Welcome to Lugar!</b>\n\n"
             "I'm your Barcelona apartment hunting assistant. "
@@ -79,6 +82,9 @@ class LugarBot:
             update: Telegram update
             context: Callback context
         """
+        if not update.message:
+            return
+
         message = (
             "📚 <b>Lugar Commands</b>\n\n"
             "<b>Information:</b>\n"
@@ -103,17 +109,27 @@ class LugarBot:
             update: Telegram update
             context: Callback context
         """
-        with get_db_session() as session:
-            # Get last scraping run
-            last_run = session.query(ScrapingRun).order_by(ScrapingRun.started_at.desc()).first()
+        if not update.message:
+            return
 
-            # Get total listings count
-            total_listings = session.query(Listing).count()
-            active_listings = (
-                session.query(Listing)
-                .filter(Listing.is_active == True)  # noqa: E712
-                .count()
-            )
+        try:
+            with get_db_session() as session:
+                # Get last scraping run
+                last_run = (
+                    session.query(ScrapingRun).order_by(ScrapingRun.started_at.desc()).first()
+                )
+
+                # Get total listings count
+                total_listings = session.query(Listing).count()
+                active_listings = (
+                    session.query(Listing)
+                    .filter(Listing.is_active == True)  # noqa: E712
+                    .count()
+                )
+        except Exception as e:
+            self.logger.error("cmd_status_db_error", error=str(e))
+            await update.message.reply_html("❌ Error fetching status. Please try again.")
+            return
 
         # Format status message
         enabled = scrapers_config.get_enabled_scrapers()

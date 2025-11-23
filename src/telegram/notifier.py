@@ -231,18 +231,25 @@ class TelegramNotifier:
             status: Notification status
             error_message: Error message if failed
         """
-        with get_db_session() as session:
-            notification = Notification(
+        try:
+            with get_db_session() as session:
+                notification = Notification(
+                    listing_id=listing_id,
+                    notification_type="new_listing",
+                    telegram_message_id=telegram_message_id,
+                    telegram_chat_id=self.chat_id,
+                    status=status,
+                    error_message=error_message,
+                    sent_at=datetime.now(timezone.utc),
+                )
+                session.add(notification)
+                session.commit()
+        except Exception as e:
+            self.logger.error(
+                "notification_record_failed",
                 listing_id=listing_id,
-                notification_type="new_listing",
-                telegram_message_id=telegram_message_id,
-                telegram_chat_id=self.chat_id,
-                status=status,
-                error_message=error_message,
-                sent_at=datetime.now(timezone.utc),
+                error=str(e),
             )
-            session.add(notification)
-            session.commit()
 
     async def send_status_message(self, message: str) -> bool:
         """
