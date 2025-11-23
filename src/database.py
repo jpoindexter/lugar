@@ -19,6 +19,7 @@ from sqlalchemy import (
     Boolean,
     Column,
     DateTime,
+    Engine,
     Float,
     ForeignKey,
     Integer,
@@ -234,12 +235,16 @@ class Notification(Base):
     listing_id = Column(Integer, ForeignKey("listings.id"), nullable=False, index=True)
 
     # Notification metadata
-    notification_type = Column(String(50), nullable=False, index=True)  # 'new_listing', 'price_drop', etc.
+    notification_type = Column(
+        String(50), nullable=False, index=True
+    )  # 'new_listing', 'price_drop', etc.
     telegram_message_id = Column(String(100), nullable=True)
     telegram_chat_id = Column(String(100), nullable=False)
 
     # Status
-    status = Column(String(20), nullable=False, default='sent', index=True)  # 'sent', 'failed', 'acknowledged'
+    status = Column(
+        String(20), nullable=False, default="sent", index=True
+    )  # 'sent', 'failed', 'acknowledged'
     acknowledged_at = Column(DateTime, nullable=True)  # When user viewed/reacted
 
     # Error tracking
@@ -261,7 +266,7 @@ class Notification(Base):
 
 
 # Database engine and session factory
-def get_engine(database_url: str | None = None, **kwargs):
+def get_engine(database_url: str | None = None, **kwargs) -> Engine:
     """
     Create SQLAlchemy engine with connection pooling.
 
@@ -296,7 +301,7 @@ def get_engine(database_url: str | None = None, **kwargs):
     return create_engine(url, **default_config)
 
 
-def get_session_factory(engine=None):
+def get_session_factory(engine: Engine | None = None) -> sessionmaker:
     """
     Create sessionmaker bound to engine.
 
@@ -317,7 +322,7 @@ def get_session_factory(engine=None):
     )
 
 
-def init_db(engine=None):
+def init_db(engine: Engine | None = None) -> None:
     """
     Initialize database by creating all tables.
 
@@ -330,7 +335,7 @@ def init_db(engine=None):
     Base.metadata.create_all(bind=engine)
 
 
-def drop_db(engine=None):
+def drop_db(engine: Engine | None = None) -> None:
     """
     Drop all database tables (USE WITH CAUTION).
 
