@@ -15,6 +15,9 @@ from src.logging_config import get_logger
 
 logger = get_logger(__name__)
 
+# Constants
+MAX_DESCRIPTION_LENGTH = 500
+
 
 FILTER_SYSTEM_PROMPT = """You are an apartment scoring assistant. Your job is to analyze apartment listings and score them based on user preferences.
 
@@ -190,7 +193,7 @@ class FilterAgent(BaseAgent):
             neighborhood=listing.neighborhood or "Unknown",
             address=listing.address or "Unknown",
             features=features_str,
-            description=(listing.description or "No description")[:500],
+            description=(listing.description or "No description")[:MAX_DESCRIPTION_LENGTH],
             price_min=preferences.price_min,
             price_max=preferences.price_max,
             size_min=preferences.size_min,

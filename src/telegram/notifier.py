@@ -5,6 +5,7 @@ Sends notifications about new high-scoring listings to Telegram.
 """
 
 from datetime import datetime, timezone
+from html import escape
 
 from src.config import settings
 from src.database import Listing, Notification, get_db_session
@@ -12,6 +13,12 @@ from src.logging_config import get_logger
 from telegram import Bot
 from telegram.constants import ParseMode
 
+
+# Constants
+SCORE_EXCELLENT = 90
+SCORE_GOOD = 80
+SCORE_ACCEPTABLE = 70
+MAX_REASONING_LENGTH = 200
 
 logger = get_logger(__name__)
 
@@ -159,11 +166,11 @@ class TelegramNotifier:
             Formatted HTML message
         """
         # Score emoji based on value
-        if score >= 90:
+        if score >= SCORE_EXCELLENT:
             score_emoji = "🏆"
-        elif score >= 80:
+        elif score >= SCORE_GOOD:
             score_emoji = "⭐"
-        elif score >= 70:
+        elif score >= SCORE_ACCEPTABLE:
             score_emoji = "✅"
         else:
             score_emoji = "📋"
@@ -207,11 +214,15 @@ class TelegramNotifier:
         # Add reasoning if provided
         if reasoning:
             message_parts.extend(
-                ["", f"<i>{reasoning[:200]}{'...' if len(reasoning) > 200 else ''}</i>"]
+                [
+                    "",
+                    f"<i>{reasoning[:MAX_REASONING_LENGTH]}{'...' if len(reasoning) > MAX_REASONING_LENGTH else ''}</i>",
+                ]
             )
 
         # Add link
-        message_parts.extend(["", f'🔗 <a href="{listing.url}">View Listing</a>'])
+        safe_url = escape(listing.url) if listing.url else "#"
+        message_parts.extend(["", f'🔗 <a href="{safe_url}">View Listing</a>'])
 
         return "\n".join(message_parts)
 
