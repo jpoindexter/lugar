@@ -19,7 +19,7 @@ from .habitaclia import HabitacliaScraper
 from .idealista import IdealistaScraper
 
 
-logger = get_logger()
+logger = get_logger(__name__)
 
 
 class ScraperManager:
@@ -84,8 +84,9 @@ class ScraperManager:
 
             # Log results
             log_scraping_event(
-                source=scraper_name,
-                status="success",
+                self.logger,
+                "completed",
+                scraper_name,
                 listings_found=len(listings),
                 duration=duration,
             )
@@ -109,8 +110,9 @@ class ScraperManager:
             )
 
             log_scraping_event(
-                source=scraper_name,
-                status="failed",
+                self.logger,
+                "failed",
+                scraper_name,
                 listings_found=0,
                 duration=duration,
                 error=str(e),
