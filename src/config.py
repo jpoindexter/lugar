@@ -290,6 +290,16 @@ class Settings(BaseSettings):
             raise ValueError(f"AI_PROVIDER must be one of {allowed}")
         return v
 
+    @field_validator("GEO_PROVIDER")
+    @classmethod
+    def validate_geo_provider(cls, v: str) -> str:
+        """Validate geo provider is supported."""
+        allowed = {"radar", "osm", "auto"}
+        v = v.lower()
+        if v not in allowed:
+            raise ValueError(f"GEO_PROVIDER must be one of {allowed}")
+        return v
+
     @field_validator("ENVIRONMENT")
     @classmethod
     def validate_environment(cls, v: str) -> str:
