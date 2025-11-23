@@ -40,7 +40,7 @@ class ScraperScheduler:
         self.is_running = False
         self.logger = logger
 
-    async def run_all_scrapers(self):
+    async def run_all_scrapers(self) -> None:
         """
         Run all enabled scrapers.
 
@@ -242,7 +242,7 @@ class ScraperScheduler:
             self.stop()
 
 
-async def main():
+async def main() -> None:
     """
     Main entry point for scheduler.
 
