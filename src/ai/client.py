@@ -78,6 +78,122 @@ class AIClient:
             }
         raise ValueError(f"Unknown provider: {provider}")
 
+    def _build_messages(
+        self, prompt: str, system_prompt: str | None = None
+    ) -> list[dict[str, str]]:
+        """
+        Build message list for AI completion.
+
+        Args:
+            prompt: User prompt
+            system_prompt: System prompt (optional)
+
+        Returns:
+            List of message dicts for litellm
+        """
+        messages = []
+        if system_prompt:
+            messages.append({"role": "system", "content": system_prompt})
+        messages.append({"role": "user", "content": prompt})
+        return messages
+
+    def _calculate_cost(self, provider: str, tokens_in: int, tokens_out: int) -> float:
+        """
+        Calculate cost for cloud providers.
+
+        Args:
+            provider: Provider name
+            tokens_in: Input tokens
+            tokens_out: Output tokens
+
+        Returns:
+            Cost in dollars (0.0 for local models)
+        """
+        if provider == "lm_studio":
+            return 0.0
+        if provider == "anthropic":
+            return (tokens_in / 1_000_000 * CLAUDE_HAIKU_INPUT_COST) + (
+                tokens_out / 1_000_000 * CLAUDE_HAIKU_OUTPUT_COST
+            )
+        if provider == "openai":
+            return (tokens_in / 1_000_000 * GPT35_INPUT_COST) + (
+                tokens_out / 1_000_000 * GPT35_OUTPUT_COST
+            )
+        return 0.0
+
+    def _call_provider(
+        self,
+        provider: str,
+        messages: list[dict[str, str]],
+        temperature: float | None,
+        max_tokens: int | None,
+    ) -> Any:
+        """
+        Call a single AI provider.
+
+        Args:
+            provider: Provider name
+            messages: Message list
+            temperature: Temperature override
+            max_tokens: Max tokens override
+
+        Returns:
+            Raw response from litellm
+        """
+        config = self._get_model_config(provider)
+        return completion(
+            **config,
+            messages=messages,
+            temperature=temperature or settings.AI_TEMPERATURE,
+            max_tokens=max_tokens or settings.AI_MAX_TOKENS,
+        )
+
+    def _extract_response(self, response: Any, provider: str, start_time: float) -> dict[str, Any]:
+        """
+        Extract content, tokens, and calculate cost from response.
+
+        Args:
+            response: Raw litellm response
+            provider: Provider name
+            start_time: Request start time
+
+        Returns:
+            Processed response dict
+        """
+        duration = time.time() - start_time
+        content = response.choices[0].message.content
+        tokens_in = response.usage.prompt_tokens
+        tokens_out = response.usage.completion_tokens
+        cost = self._calculate_cost(provider, tokens_in, tokens_out)
+
+        # Determine model name
+        if provider == "lm_studio":
+            model = settings.LM_STUDIO_MODEL
+        else:
+            config = self._get_model_config(provider)
+            model = config["model"]
+
+        # Record metrics
+        record_ai_request(
+            provider=provider,
+            model=model,
+            operation="filter",
+            duration=duration,
+            tokens_in=tokens_in,
+            tokens_out=tokens_out,
+            cost=cost,
+        )
+
+        return {
+            "content": content,
+            "provider": provider,
+            "model": model,
+            "tokens_in": tokens_in,
+            "tokens_out": tokens_out,
+            "cost": cost,
+            "duration": duration,
+        }
+
     def complete(
         self,
         prompt: str,
@@ -109,14 +225,9 @@ class AIClient:
             Exception: If all providers fail
         """
         start_time = time.time()
+        messages = self._build_messages(prompt, system_prompt)
 
-        # Build messages
-        messages = []
-        if system_prompt:
-            messages.append({"role": "system", "content": system_prompt})
-        messages.append({"role": "user", "content": prompt})
-
-        # Try primary provider first (LM Studio)
+        # Try primary provider first
         try:
             self.logger.info(
                 "ai_request_starting",
@@ -124,58 +235,19 @@ class AIClient:
                 model=settings.AI_MODEL,
             )
 
-            config = self._get_model_config(self.primary_provider)
-
-            response = completion(
-                **config,
-                messages=messages,
-                temperature=temperature or settings.AI_TEMPERATURE,
-                max_tokens=max_tokens or settings.AI_MAX_TOKENS,
-            )
-
-            duration = time.time() - start_time
-
-            # Extract response
-            content = response.choices[0].message.content
-            tokens_in = response.usage.prompt_tokens
-            tokens_out = response.usage.completion_tokens
-
-            # Local models are FREE
-            cost = 0.0
-
-            # Record metrics
-            record_ai_request(
-                provider=self.primary_provider,
-                model=settings.LM_STUDIO_MODEL
-                if self.primary_provider == "lm_studio"
-                else settings.AI_MODEL,
-                operation="filter",
-                duration=duration,
-                tokens_in=tokens_in,
-                tokens_out=tokens_out,
-                cost=cost,
-            )
+            response = self._call_provider(self.primary_provider, messages, temperature, max_tokens)
+            result = self._extract_response(response, self.primary_provider, start_time)
 
             self.logger.info(
                 "ai_request_success",
                 provider=self.primary_provider,
-                tokens_in=tokens_in,
-                tokens_out=tokens_out,
-                duration=duration,
-                cost=cost,
+                tokens_in=result["tokens_in"],
+                tokens_out=result["tokens_out"],
+                duration=result["duration"],
+                cost=result["cost"],
             )
 
-            return {
-                "content": content,
-                "provider": self.primary_provider,
-                "model": settings.LM_STUDIO_MODEL
-                if self.primary_provider == "lm_studio"
-                else settings.AI_MODEL,
-                "tokens_in": tokens_in,
-                "tokens_out": tokens_out,
-                "cost": cost,
-                "duration": duration,
-            }
+            return result
 
         except (APIConnectionError, APIError, Exception) as e:
             self.logger.warning(
@@ -198,63 +270,21 @@ class AIClient:
                         provider=self.fallback_provider,
                     )
 
-                    config = self._get_model_config(self.fallback_provider)
-
-                    response = completion(
-                        **config,
-                        messages=messages,
-                        temperature=temperature or settings.AI_TEMPERATURE,
-                        max_tokens=max_tokens or settings.AI_MAX_TOKENS,
+                    response = self._call_provider(
+                        self.fallback_provider, messages, temperature, max_tokens
                     )
-
-                    duration = time.time() - start_time
-
-                    content = response.choices[0].message.content
-                    tokens_in = response.usage.prompt_tokens
-                    tokens_out = response.usage.completion_tokens
-
-                    # Calculate cost for cloud providers
-                    if self.fallback_provider == "anthropic":
-                        # Claude Haiku pricing
-                        cost = (tokens_in / 1_000_000 * CLAUDE_HAIKU_INPUT_COST) + (
-                            tokens_out / 1_000_000 * CLAUDE_HAIKU_OUTPUT_COST
-                        )
-                    elif self.fallback_provider == "openai":
-                        # GPT-3.5-turbo pricing
-                        cost = (tokens_in / 1_000_000 * GPT35_INPUT_COST) + (
-                            tokens_out / 1_000_000 * GPT35_OUTPUT_COST
-                        )
-                    else:
-                        cost = 0.0
-
-                    record_ai_request(
-                        provider=self.fallback_provider,
-                        model=config["model"],
-                        operation="filter",
-                        duration=duration,
-                        tokens_in=tokens_in,
-                        tokens_out=tokens_out,
-                        cost=cost,
-                    )
+                    result = self._extract_response(response, self.fallback_provider, start_time)
 
                     self.logger.info(
                         "ai_request_fallback_success",
                         provider=self.fallback_provider,
-                        tokens_in=tokens_in,
-                        tokens_out=tokens_out,
-                        duration=duration,
-                        cost=cost,
+                        tokens_in=result["tokens_in"],
+                        tokens_out=result["tokens_out"],
+                        duration=result["duration"],
+                        cost=result["cost"],
                     )
 
-                    return {
-                        "content": content,
-                        "provider": self.fallback_provider,
-                        "model": config["model"],
-                        "tokens_in": tokens_in,
-                        "tokens_out": tokens_out,
-                        "cost": cost,
-                        "duration": duration,
-                    }
+                    return result
 
                 except Exception as fallback_error:
                     self.logger.error(
