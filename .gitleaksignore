@@ -1,6 +1,1 @@
-# Gitleaks allowlist for Lugar
-
-# Test API keys documented for development setup
-# These are intentionally included in documentation
-YOUR_RADAR_SECRET_KEY
-YOUR_FIRECRAWL_API_KEY
+# Gitleaks ignore fingerprints, if needed; never include credential values.
