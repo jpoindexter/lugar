@@ -47,7 +47,7 @@ All 4 MCP servers are **already configured** for Lugar:
       "command": "npx",
       "args": ["-y", "@modelcontextprotocol/server-postgres"],
       "env": {
-        "POSTGRES_URL": "postgresql://postgres:password@localhost:5432/lugar"
+        "POSTGRES_URL": "postgresql://YOUR_DB_USER:YOUR_DB_PASSWORD@YOUR_DB_HOST:5432/YOUR_DB_NAME"
       }
     }
   }
@@ -293,7 +293,7 @@ All 4 MCP servers are **already configured** for Lugar:
       "command": "npx",
       "args": ["-y", "@modelcontextprotocol/server-postgres"],
       "env": {
-        "POSTGRES_URL": "postgresql://postgres:password@localhost:5432/lugar"
+        "POSTGRES_URL": "postgresql://YOUR_DB_USER:YOUR_DB_PASSWORD@YOUR_DB_HOST:5432/YOUR_DB_NAME"
       }
     },
     "lugar-playwright": {
@@ -362,7 +362,7 @@ After configuration (servers already set up):
 
 2. Verify database exists:
    ```bash
-   psql postgresql://postgres:password@localhost:5432/lugar
+   psql postgresql://YOUR_DB_USER:YOUR_DB_PASSWORD@YOUR_DB_HOST:5432/YOUR_DB_NAME
    ```
 
 3. Create database if missing:
@@ -537,7 +537,7 @@ After configuration (servers already set up):
 
 2. **Use read-only database credentials** for Postgres MCP (optional)
    ```sql
-   CREATE ROLE claude_readonly WITH LOGIN PASSWORD 'readonly_pass';
+   CREATE ROLE claude_readonly WITH LOGIN PASSWORD 'YOUR_DB_PASSWORD';
    GRANT SELECT ON ALL TABLES IN SCHEMA public TO claude_readonly;
    ```
 
