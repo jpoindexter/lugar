@@ -25,8 +25,8 @@ All 4 MCP servers are **already configured** for Lugar:
 - Claude Desktop or Claude Code installed
 - Node.js 18+ (for all MCP servers)
 - PostgreSQL running locally (Docker: `localhost:5432`)
-- Radar API test key: `prj_test_sk_6a538b9ff434492c6c26bec9a47dcf782b56a0ee`
-- Firecrawl API key: `fc-65a74ed32bef445fa3f49946eff0703c`
+- Radar API test key: `YOUR_RADAR_SECRET_KEY`
+- Firecrawl API key: `YOUR_FIRECRAWL_API_KEY`
 
 ---
 
@@ -47,7 +47,7 @@ All 4 MCP servers are **already configured** for Lugar:
       "command": "npx",
       "args": ["-y", "@modelcontextprotocol/server-postgres"],
       "env": {
-        "POSTGRES_URL": "postgresql://postgres:password@localhost:5432/lugar"
+        "POSTGRES_URL": "postgresql://YOUR_DB_USER:YOUR_DB_PASSWORD@YOUR_DB_HOST:5432/YOUR_DB_NAME"
       }
     }
   }
@@ -142,7 +142,7 @@ All 4 MCP servers are **already configured** for Lugar:
       "command": "node",
       "args": ["/Users/jasonpoindexter/Documents/GitHub/lugar/mcp-servers/radar/dist/index.js"],
       "env": {
-        "RADAR_SECRET_KEY": "prj_test_sk_6a538b9ff434492c6c26bec9a47dcf782b56a0ee"
+        "RADAR_SECRET_KEY": "YOUR_RADAR_SECRET_KEY"
       }
     }
   }
@@ -222,7 +222,7 @@ All 4 MCP servers are **already configured** for Lugar:
       "command": "node",
       "args": ["/Users/jasonpoindexter/Documents/GitHub/lugar/mcp-servers/firecrawl/dist/index.js"],
       "env": {
-        "FIRECRAWL_API_KEY": "fc-65a74ed32bef445fa3f49946eff0703c"
+        "FIRECRAWL_API_KEY": "YOUR_FIRECRAWL_API_KEY"
       }
     }
   }
@@ -293,7 +293,7 @@ All 4 MCP servers are **already configured** for Lugar:
       "command": "npx",
       "args": ["-y", "@modelcontextprotocol/server-postgres"],
       "env": {
-        "POSTGRES_URL": "postgresql://postgres:password@localhost:5432/lugar"
+        "POSTGRES_URL": "postgresql://YOUR_DB_USER:YOUR_DB_PASSWORD@YOUR_DB_HOST:5432/YOUR_DB_NAME"
       }
     },
     "lugar-playwright": {
@@ -307,14 +307,14 @@ All 4 MCP servers are **already configured** for Lugar:
       "command": "node",
       "args": ["/Users/jasonpoindexter/Documents/GitHub/lugar/mcp-servers/radar/dist/index.js"],
       "env": {
-        "RADAR_SECRET_KEY": "prj_test_sk_6a538b9ff434492c6c26bec9a47dcf782b56a0ee"
+        "RADAR_SECRET_KEY": "YOUR_RADAR_SECRET_KEY"
       }
     },
     "lugar-firecrawl": {
       "command": "node",
       "args": ["/Users/jasonpoindexter/Documents/GitHub/lugar/mcp-servers/firecrawl/dist/index.js"],
       "env": {
-        "FIRECRAWL_API_KEY": "fc-65a74ed32bef445fa3f49946eff0703c"
+        "FIRECRAWL_API_KEY": "YOUR_FIRECRAWL_API_KEY"
       }
     }
   }
@@ -362,7 +362,7 @@ After configuration (servers already set up):
 
 2. Verify database exists:
    ```bash
-   psql postgresql://postgres:password@localhost:5432/lugar
+   psql postgresql://YOUR_DB_USER:YOUR_DB_PASSWORD@YOUR_DB_HOST:5432/YOUR_DB_NAME
    ```
 
 3. Create database if missing:
@@ -436,7 +436,7 @@ After configuration (servers already set up):
 3. Check API key validity:
    ```bash
    curl https://api.firecrawl.dev/v0/scrape \
-     -H "Authorization: Bearer fc-65a74ed32bef445fa3f49946eff0703c" \
+     -H "Authorization: Bearer YOUR_FIRECRAWL_API_KEY" \
      -H "Content-Type: application/json" \
      -d '{"url": "https://google.com"}'
    ```
@@ -537,7 +537,7 @@ After configuration (servers already set up):
 
 2. **Use read-only database credentials** for Postgres MCP (optional)
    ```sql
-   CREATE ROLE claude_readonly WITH LOGIN PASSWORD 'readonly_pass';
+   CREATE ROLE claude_readonly WITH LOGIN PASSWORD 'YOUR_DB_PASSWORD';
    GRANT SELECT ON ALL TABLES IN SCHEMA public TO claude_readonly;
    ```
 
