@@ -65,7 +65,7 @@ Set environment variable in Claude Desktop config:
       "command": "node",
       "args": ["/path/to/lugar/mcp-servers/firecrawl/dist/index.js"],
       "env": {
-        "FIRECRAWL_API_KEY": "fc-65a74ed32bef445fa3f49946eff0703c"
+        "FIRECRAWL_API_KEY": "YOUR_FIRECRAWL_API_KEY"
       }
     }
   }
