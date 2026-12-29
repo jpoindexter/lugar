@@ -56,7 +56,7 @@ Set environment variable in Claude Desktop config:
       "command": "node",
       "args": ["/path/to/lugar/mcp-servers/radar/dist/index.js"],
       "env": {
-        "RADAR_SECRET_KEY": "prj_test_sk_6a538b9ff434492c6c26bec9a47dcf782b56a0ee"
+        "RADAR_SECRET_KEY": "YOUR_RADAR_SECRET_KEY"
       }
     }
   }
